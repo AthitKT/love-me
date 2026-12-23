@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ลูกแก้วหิมะ</title>
+<meta name="description" content="มีลูกแก้วหิมะมาให้จัด ลองเขย่าดูสิ">
+<meta property="og:title" content="มีลูกแก้วหิมะมาให้ 🔮">
+<meta property="og:description" content="จัดฉากข้างใน แล้วเขย่าดูสิ">
+<meta name="theme-color" content="#0e103a">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔮</text></svg>">
+<style>
+  :root { --night: #100e2c; --moon: #faf3c8; --gold: #f2c14e; --wood: #5a2030; --mist: #c3cff5; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; height: 100%; background: var(--night); color: #fff; }
+  body { font-family: "Noto Sans Thai", "Sukhumvit Set", "Leelawadee UI", Thonburi, system-ui, sans-serif; line-height: 1.6; }
+  #game { position: fixed; inset: 0; overflow: hidden; }
+  canvas { display: block; image-rendering: pixelated; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+  #intro { position: absolute; inset: max(16px, env(safe-area-inset-top)) 64px auto; max-width: 320px; margin: 0 auto; text-align: center; pointer-events: none; text-shadow: 0 2px 0 var(--night); overflow-wrap: anywhere; }
+  #intro p { margin: 0; }
+  #introTo { font-size: 1.4rem; font-weight: 700; color: var(--moon); line-height: 1.4; }
+  #introHint { color: #fff; line-height: 1.5; text-wrap: balance; }
+  #sound { position: absolute; top: max(12px, env(safe-area-inset-top)); left: 12px; width: 44px; padding: 0; background: transparent; color: var(--mist); }
+  #sound svg { display: block; margin: auto; }
+  #sound[aria-pressed="false"] .on { display: none; }
+  #sound[aria-pressed="true"] .off { display: none; }
+  #ending { position: absolute; left: 50%; transform: translateX(-50%); width: min(400px, calc(100% - 32px)); overflow: auto; padding: 14px 18px 10px; text-align: center; overflow-wrap: anywhere; background: var(--wood); border: 4px solid var(--gold); box-shadow: 0 0 0 4px #2c0f1c; }
+  #ending p { margin: 0 0 6px; }
+  #endTo, #endFrom { color: var(--gold); font-weight: 700; }
+  #endMsg { font-size: 1.15rem; white-space: pre-line; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+  button { font: inherit; font-weight: 700; min-height: 44px; padding: 6px 16px; border: 0; background: var(--gold); color: #2c0f1c; cursor: pointer; }
+  button:hover { background: #ffd97a; }
+  button.quiet, #sound:hover { background: transparent; color: #f3dfe3; }
+  button.quiet { text-decoration: underline; padding: 6px 10px; }
+  :focus-visible { outline: 3px solid var(--moon); outline-offset: 2px; }
+  canvas:focus-visible { outline-offset: -3px; }
+  #photo { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 16px; background: #100e2cf2; text-align: center; }
+  #photo img { min-height: 0; max-width: 100%; flex: 0 1 auto; max-height: calc(100% - 120px); border: 4px solid var(--gold); }
+  #photo p { margin: 0; color: var(--mist); }
+  #maker { max-width: 480px; margin: 0 auto; padding: 32px 20px; }
+  #maker h1 { font-size: 1.6rem; margin: 0 0 4px; color: var(--moon); }
+  #maker label { display: block; margin: 18px 0 4px; font-weight: 700; }
+  #maker input, #maker textarea { width: 100%; font: inherit; padding: 10px 12px; color: #fff; background: #1c2260; border: 2px solid #5a6cc0; border-radius: 0; }
+  #maker .lead, #maker .note { color: var(--mist); margin: 0; }
+  #maker .row { justify-content: flex-start; margin: 10px 0; }
+  .chip { background: #2c3688; color: #fff; }
+  .chip:hover { background: #3d49a8; }
+</style>
+</head>
+<body>
+
+<main id="game" hidden>
+  <canvas id="c" tabindex="0" role="button" aria-label="ลูกแก้วหิมะ กด Enter เพื่อวางของทีละชิ้น แล้วกดอีกครั้งเพื่อเขย่า"></canvas>
+  <div id="intro"><p id="introTo"></p><p id="introHint" aria-live="polite"></p></div>
+  <button id="sound" type="button" aria-label="เสียง" aria-pressed="true">
+    <svg width="24" height="24" viewBox="0 0 12 12" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true">
+      <path d="M1 4h2v4H1zM3 3h1v6H3zM4 2h1v8H4zM5 1h1v10H5z"/>
+      <path class="on" d="M7 4h1v4H7zM9 2h1v8H9z"/>
+      <path class="off" d="M7 4h1v1H7zM8 5h1v1H8zM9 6h1v1H9zM10 7h1v1h-1zM10 4h1v1h-1zM9 5h1v1H9zM8 6h1v1H8zM7 7h1v1H7z"/>
+    </svg>
+  </button>
+  <section id="ending" hidden>
+    <p id="endTo"></p>
+    <p id="endMsg"></p>
+    <p id="endFrom"></p>
+    <div class="row">
+      <button id="save" type="button">บันทึกเป็นรูป</button>
+      <button id="again" class="quiet" type="button">จัดฉากต่อ</button>
+      <button id="make" class="quiet" type="button">ทำส่งให้คนอื่น</button>
+    </div>
+  </section>
+  <section id="photo" role="dialog" aria-label="รูปลูกแก้วหิมะ" hidden>
+    <img id="shot" alt="ลูกแก้วหิมะที่จัดไว้พร้อมข้อความ">
+    <p>ถ้าปุ่มไม่ทำงาน ให้กดค้างที่รูปเพื่อบันทึก</p>
+    <div class="row">
+      <button id="download" type="button">บันทึกรูป</button>
+      <button id="closePhoto" class="quiet" type="button">ปิด</button>
+    </div>
+  </section>
+</main>
+
+<main id="maker" hidden>
+  <h1>ส่งลูกแก้วหิมะให้ใครสักคน</h1>
+  <p class="lead">กรอกแล้วคัดลอกลิงก์ไปส่งได้เลย</p>
+  <label for="fTo">ชื่อคนรับ</label>
+  <input id="fTo" maxlength="40" autocomplete="off">
+  <label for="fMsg">ข้อความบนฐานลูกแก้ว</label>
+  <textarea id="fMsg" rows="3" maxlength="200"></textarea>
+  <div class="row">
+    <button class="chip" type="button" data-tone="friend">ข้อความให้เพื่อน</button>
+    <button class="chip" type="button" data-tone="love">ข้อความให้แฟน</button>
+  </div>
+  <label for="fFrom">จาก (ไม่ใส่ก็ได้)</label>
+  <input id="fFrom" maxlength="40" autocomplete="off">
+  <label for="fLink">ลิงก์สำหรับส่ง</label>
+  <input id="fLink" readonly>
+  <div class="row">
+    <button id="copy" type="button">คัดลอกลิงก์</button>
+    <button id="preview" class="quiet" type="button">ลองเปิดดู</button>
+  </div>
+  <p class="note">ใครมีลิงก์นี้ก็อ่านชื่อและข้อความได้</p>
+</main>
+
+<script>
+"use strict";
+// ---------- ปรับแต่งได้ตรงนี้ ----------
+const DEFAULT_MESSAGE = "สุขสันต์วันคริสต์มาส\nขอให้ปีนี้อบอุ่นทั้งหัวใจนะ";
+const TONES = {   // กดปุ่มซ้ำเพื่อสลับข้อความ
+  friend: ["เมอร์รี่คริสต์มาสเพื่อนรัก\nปีหน้าก็ยังต้องทนกันต่อไปนะ", "สุขสันต์วันคริสต์มาส\nขอให้ได้หยุดยาวและกินอิ่มทุกมื้อ"],
+  love: ["หนาวนี้มีเธออยู่ด้วยก็อุ่นแล้ว\nเมอร์รี่คริสต์มาสนะคนเก่ง", "ของขวัญที่ดีที่สุดของปีนี้คือเธอ\nรักนะ"],
+};
+const NEED_ITEMS = 3;     // ต้องวางของกี่ชิ้นก่อน เขย่าแล้วถึงจะเห็นตอนจบ
+const NEED_SHAKE = 170;   // ต้องเขย่ามากแค่ไหน
+// ---------------------------------------
+
+const $ = id => document.getElementById(id);
+const params = new URLSearchParams(location.hash.slice(1));
+const read = (key, max) => (params.get(key) || "").trim().slice(0, max);
+addEventListener("hashchange", () => location.reload());
+
+if (params.has("make")) startMaker(); else startGame();
+
+// ===== หน้าสร้างลิงก์ (เปิดด้วย #make) =====
+function startMaker() {
+  $("maker").hidden = false;
+  $("fMsg").placeholder = DEFAULT_MESSAGE;
+  const build = () => {
+    const q = new URLSearchParams();
+    for (const [key, id] of [["to", "fTo"], ["msg", "fMsg"], ["from", "fFrom"]]) {
+      const v = $(id).value.trim();
+      if (v) q.set(key, v);
+    }
+    const s = q.toString();
+    $("fLink").value = location.href.split("#")[0] + (s ? "#" + s : "");
+    $("copy").textContent = "คัดลอกลิงก์";
+  };
+  for (const id of ["fTo", "fMsg", "fFrom"]) $(id).addEventListener("input", build);
+  for (const b of document.querySelectorAll("[data-tone]")) b.onclick = () => {
+    const list = TONES[b.dataset.tone];
+    $("fMsg").value = list[(list.indexOf($("fMsg").value) + 1) % list.length];
+    build();
+  };
+  build();
+  $("copy").onclick = async () => {
+    let ok = true;
+    try { await navigator.clipboard.writeText($("fLink").value); }
+    catch { $("fLink").select(); ok = document.execCommand("copy"); }
+    $("copy").textContent = ok ? "คัดลอกแล้ว" : "กดค้างที่ลิงก์เพื่อคัดลอก";
+  };
+  $("preview").onclick = () => window.open($("fLink").value, "_blank");
+}
+
+// ===== ลูกแก้วหิมะ =====
+function startGame() {
+  $("game").hidden = false;
+  const to = read("to", 40), from = read("from", 40), msg = read("msg", 200) || DEFAULT_MESSAGE;
+  $("introTo").textContent = to ? "ถึง " + to : "";
+  $("endTo").textContent = to ? "ถึง " + to : "";
+  $("endTo").hidden = !to;
+  $("endMsg").textContent = msg;
+  $("endFrom").textContent = from ? "จาก " + from : "";
+  $("endFrom").hidden = !from;
+
+  const R = 64;              // รัศมีลูกแก้ว
+  const BASE_TOP = 50, BASE_BOTTOM = R + 18;
+  const FLOOR_MIN = 33, FLOOR_MAX = 47;
+  const BAYER = [[0,8,2,10],[12,4,14,6],[3,11,1,9],[15,7,13,5]];
+  const HEART = [".1.1.", "11111", "11111", ".111.", "..1.."];
+  const BULBS = ["#ff5a6e", "#ffd45c", "#5ce08a", "#6db8ff", "#ff9bd6"];
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  const canvas = $("c"), ctx = canvas.getContext("2d");
+  const layer = (w = 1, h = 1) => { const k = document.createElement("canvas"); k.width = w; k.height = h; return [k, k.getContext("2d")]; };
+  const [sky, sctx] = layer(), [land, lctx] = layer();
+  const [inside, ictx] = layer(R * 2 + 1, R * 2 + 1);
+  let W, H, GX, GY, GY_END, TY, MX, MY, cs = 1, twinkles = [];
+
+  const rand = (a, b) => a + Math.random() * (b - a);
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const seeded = s => () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
+
+  // --- เสียง 8-bit ---
+  let audio = null, soundOn = true;
+  try { soundOn = localStorage.getItem("xmas-sound") !== "off"; } catch {}
+  const showSound = () => $("sound").setAttribute("aria-pressed", String(soundOn));
+  showSound();
+  $("sound").onclick = () => {
+    soundOn = !soundOn; showSound();
+    try { localStorage.setItem("xmas-sound", soundOn ? "on" : "off"); } catch {}
+    if (audio) soundOn ? audio.resume() : audio.suspend();
+    if (soundOn) { wake(); beep([[784, 0, .08]]); }
+  };
+  function wake() {
+    if (!soundOn) return;
+    const A = window.AudioContext || window.webkitAudioContext;
+    if (!audio && A) audio = new A();
+    if (audio && audio.state === "suspended") audio.resume();
+  }
+  function beep(notes, type = "square", vol = 0.05) {
+    if (!audio || !soundOn) return;
+    for (const [f, at, len] of notes) {
+      const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + 0.01 + at;
+      o.type = type; o.frequency.value = f;
+      g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0005, t + len);
+      o.connect(g).connect(audio.destination); o.start(t); o.stop(t + len);
+    }
+  }
+  function jingle() {   // Jingle Bells
+    const E = 659, G = 784, C = 523, D = 587, F = 698, q = 0.2;
+    const song = [[E,1],[E,1],[E,2],[E,1],[E,1],[E,2],[E,1],[G,1],[C,1.5],[D,.5],[E,4],
+                  [F,1],[F,1],[F,1.5],[F,.5],[F,1],[E,1],[E,1],[G,1],[G,1],[F,1],[D,1],[C,3]];
+    let t = 0;
+    beep(song.map(([f, n]) => { const r = [f, t * q, n * q * 1.3]; t += n; return r; }), "triangle", 0.12);
+  }
+
+  // --- วาดแบบไม่มีขอบเบลอ ---
+  const px = (c, x, y, col, w = 1, h = 1) => { c.fillStyle = col; c.fillRect(Math.round(x), Math.round(y), w, h); };
+  function disc(c, cx, cy, r, col) {
+    c.fillStyle = col;
+    for (let y = -r; y <= r; y++) {
+      const w = Math.floor(Math.sqrt(r * r + r * 0.8 - y * y));
+      c.fillRect(Math.round(cx) - w, Math.round(cy) + y, w * 2 + 1, 1);
+    }
+  }
+  function bitmap(c, rows, x, y, pal, flip) {
+    x = Math.round(x); y = Math.round(y);
+    rows.forEach((r, j) => { for (let i = 0; i < r.length; i++) {
+      const col = typeof pal === "string" ? (r[i] === "1" ? pal : 0) : pal[r[i]];
+      if (col) { c.fillStyle = col; c.fillRect(x + (flip ? r.length - 1 - i : i), y + j, 1, 1); }
+    } });
+  }
+  function dither(c, w, h, colorAt) {
+    const img = c.createImageData(w, h), d = img.data;
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const col = colorAt(x, y, (BAYER[y % 4][x % 4] + 0.5) / 16), i = (y * w + x) * 4;
+      if (col) { d[i] = col[0]; d[i + 1] = col[1]; d[i + 2] = col[2]; d[i + 3] = 255; }
+    }
+    c.putImageData(img, 0, 0);
+  }
+  const ramp = (cols, v, t) => {
+    const l = clamp(v, 0, 0.9999) * (cols.length - 1), b = Math.floor(l);
+    return cols[b + (l - b > t ? 1 : 0)];
+  };
+  const glows = {};
+  function glow(c, x, y, r, rgb, a) {
+    const key = r + ":" + rgb;
+    if (!glows[key]) {
+      const [k, g] = layer(r * 2 + 1, r * 2 + 1);
+      dither(g, r * 2 + 1, r * 2 + 1, (i, j, t) => (1 - Math.hypot(i - r, j - r) / r) * 0.9 > t ? rgb : null);
+      glows[key] = k;
+    }
+    c.save(); c.globalAlpha = a; c.globalCompositeOperation = "lighter";
+    c.drawImage(glows[key], Math.round(x) - r, Math.round(y) - r); c.restore();
+  }
+
+  // --- ของแต่งฉาก: x = กึ่งกลาง, y = พื้นที่ยืน, on = เปิดไฟ, t = เวลาหลังแตะ ---
+  const DEER = [
+    "a..a.a..............", "a.aa.a..............", ".aaaaa..............", "...a.a..............",
+    "..bbbbb.............", ".bbebbdd............", "nbbbbbb.............", ".wwbbbb.............",
+    "...bbbb...........w.", "...rrrrbbbbbbbbbbbw.", "...yrrrbbbbbbbbbbbb.", "....bbbbbbsbbsbbbbb.",
+    "....bbbbbbbbbbbbbbb.", "....wbbbbbbbbbbbbbb.", ".....wwwwwwwwwbbbbb.", ".....bb.dd...bb.dd..",
+    ".....bb.dd...bb.dd..", ".....bb.dd...bb.dd..", ".....bb.dd...bb.dd..", ".....kk.kk...kk.kk..",
+  ];
+  const DEER_PAL = { a: "#7a4c2c", b: "#c08048", d: "#935c33", w: "#f3e2c8", s: "#e2b27c", e: "#1c1226", n: "#3a1c22", r: "#d63a4c", y: "#ffd45c", k: "#3b2420" };
+  const TEDDY = [".bb...bb.", ".bbbbbbb.", "..bebeb..", "..bwkwb..", "..bbwbb..", ".rrrrrrr.", "bbbbbbbbb", "..bbbbb.."];
+  const SLEIGH = [
+    "......rr............", ".....rrrr...........", "....wwwww...........", "w....sesk...........",
+    ".....wwww...........", "....rwwwrr..........", "y..rrrwrrrss........", "yy.rrrrrrr.......y..",
+    "gyyyyyyyyyyyyyyyyy..", "ggrrrrrrrrrrrrrrg...", ".grrrrrrrrrrrrrg....", "..grrrrrrrrrrrg.....",
+    "...ggggggggggg......", "....g.......g.....g.", ".ggggggggggggggggg..",
+  ];
+  const SLEIGH_PAL = { r: "#d63a4c", w: "#fff", s: "#f4c39a", e: "#1c1226", k: "#f4a08a", y: "#ffd45c", g: "#a8741f" };
+
+  const KINDS = {
+    house: { w: 35, h: 35, name: "บ้าน", spot: [-17, 37], draw(c, x, y, o) {
+      const lit = o.on ? "#ffdc72" : "#2b2f60";
+      px(c, x + 7, y - 33, "#8a3c34", 6, 12); px(c, x + 6, y - 34, "#f6f9ff", 8, 3);
+      px(c, x - 14, y - 17, "#3f1a28", 29, 18); px(c, x - 13, y - 17, "#b9553f", 27, 17);
+      for (let j = 2; j < 17; j += 4) px(c, x - 13, y - 17 + j, "#98402f", 27);
+      for (let j = 0; j < 15; j++) {
+        const w = 2 + j;
+        px(c, x - w - 1, y - 31 + j, "#8fa8d8", w * 2 + 3); px(c, x - w, y - 31 + j, "#f6f9ff", w * 2 + 1);
+        if (j > 8) px(c, x + Math.floor(w * .35), y - 31 + j, "#d5e2f8", Math.ceil(w * .65));
+      }
+      px(c, x - 17, y - 16, "#c3d4f2", 35, 1);
+      for (const i of [-15, -9, -8, 0, 6, 7, 13]) px(c, x + i, y - 15, "#f6f9ff", 2, i % 2 ? 2 : 1);
+      disc(c, x, y - 21, 2, "#3f1a28"); px(c, x - 1, y - 22, lit, 3, 3);
+      px(c, x - 4, y - 11, "#3f1a28", 9, 11); px(c, x - 3, y - 10, "#2f7a4c", 7, 10);
+      px(c, x - 1, y - 8, "#d63a4c", 3, 3); px(c, x, y - 7, "#2f7a4c"); px(c, x + 2, y - 4, "#ffd45c");
+      for (const i of [-11, 7]) {
+        px(c, x + i - 1, y - 12, "#3f1a28", 7, 7); px(c, x + i, y - 11, lit, 5, 5);
+        px(c, x + i + 2, y - 11, "#7a3a2c", 1, 5); px(c, x + i, y - 9, "#7a3a2c", 5, 1);
+        px(c, x + i - 1, y - 5, "#f6f9ff", 7, 1);
+      }
+      if (o.on) { glow(c, x - 9, y - 8, 13, [255, 190, 80], .4); glow(c, x + 9, y - 8, 13, [255, 190, 80], .4); }
+    } },
+    tree: { w: 25, h: 37, name: "ต้นสน", spot: [20, 36], draw(c, x, y, o, f) {
+      px(c, x - 2, y - 4, "#5e3626", 5, 4);
+      [[y - 32, 10, 1, 7], [y - 25, 11, 2, 9], [y - 16, 13, 3, 12]].forEach(([top, n, a, b]) => {
+        for (let j = 0; j < n; j++) {
+          const w = Math.round(a + (b - a) * j / (n - 1));
+          px(c, x - w, top + j, "#1f7448", w * 2 + 1); px(c, x - w, top + j, "#36a362", Math.ceil(w * .8));
+          if (j === n - 1) for (let i = -w; i <= w; i++) px(c, x + i, top + j, (i + w) % 5 < 3 ? "#f6f9ff" : "#14553a");
+        }
+      });
+      [[-3, -24], [3, -26], [0, -29], [-5, -18], [2, -19], [6, -17], [-8, -7], [-3, -10], [3, -7], [8, -6], [6, -11]].forEach(([i, j], n) => {
+        const blink = o.on && (Math.floor(f / 18) + n) % 3 !== 0;
+        px(c, x + i, y + j, o.on ? BULBS[(n + o.count) % 5] : "#a63a50", 2, 2);
+        if (blink) { px(c, x + i, y + j, "#fff"); glow(c, x + i, y + j, 4, [120, 110, 70], .7); }
+      });
+      const s = o.on ? "#ffe680" : "#d9a93c";
+      px(c, x, y - 37, s, 1, 7); px(c, x - 3, y - 35, s, 7, 1); px(c, x - 1, y - 36, s, 3, 4); px(c, x - 2, y - 32, s); px(c, x + 2, y - 32, s);
+      if (o.on) glow(c, x, y - 34, 11, [255, 220, 110], .5);
+    } },
+    snowman: { w: 23, h: 28, name: "ตุ๊กตาหิมะ", spot: [3, 45], draw(c, x, y, o) {
+      const wave = o.t < 110, up = wave ? Math.sin(o.t * .28) * 2 : 0, tip = wave ? Math.round(2 * Math.abs(Math.sin(o.t * .1))) : 0;
+      const arm = (d, lift, sw) => { for (let i = 0; i < 6; i++) px(c, x + d * (6 + i) + (i > 2 ? sw : 0), y - 11 - lift * i, "#6b4430"); px(c, x + d * 10 + sw, y - 12 - lift * 5, "#6b4430", 1, 2); };
+      arm(-1, .4, 0); arm(1, wave ? 1.2 : .4, Math.round(up));
+      disc(c, x, y - 6, 7, "#9fb7e2"); disc(c, x, y - 7, 6, "#f6f9ff"); px(c, x + 3, y - 6, "#d5e2f8", 3, 4);
+      disc(c, x, y - 17, 5, "#9fb7e2"); disc(c, x, y - 17, 4, "#f6f9ff");
+      px(c, x - 5, y - 13, "#d63a4c", 11, 2); px(c, x + 2, y - 11, "#d63a4c", 3, 4); px(c, x + 2, y - 8, "#ffd45c", 3, 1);
+      px(c, x, y - 9, "#2b2038"); px(c, x, y - 6, "#2b2038");
+      px(c, x - 3, y - 19, "#2b2038", 1, wave && o.t % 40 < 6 ? 1 : 2); px(c, x + 2, y - 19, "#2b2038", 1, wave && o.t % 40 < 6 ? 1 : 2);
+      px(c, x - 1, y - 17, "#ff8a3c", 4, 1); px(c, x - 1, y - 16, "#ff8a3c", 2, 1);
+      px(c, x - 4, y - 16, "#ffb3c4"); px(c, x + 4, y - 16, "#ffb3c4");
+      px(c, x - 6, y - 22 - tip, "#2b2038", 13, 1); px(c, x - 4, y - 28 - tip, "#2b2038", 9, 6); px(c, x - 4, y - 24 - tip, "#d63a4c", 9, 1);
+    } },
+    deer: { w: 20, h: 20, name: "กวาง", spot: [-31, 44], draw(c, x, y, o, f) {
+      const flip = o.flip;
+      bitmap(c, DEER, x - 10, y - 20, o.on ? { ...DEER_PAL, n: "#ff3b4e" } : DEER_PAL, flip);
+      if (o.on) { const nx = x + (flip ? 9 : -10); px(c, nx + (flip ? 0 : -1), y - 15, "#ff3b4e", 2, 2); glow(c, nx, y - 14, 8, [255, 60, 70], .5 + .2 * Math.sin(f * .1)); }
+    } },
+    gift: { w: 15, h: 15, name: "ของขวัญ", spot: [18, 47], draw(c, x, y, o) {
+      const open = o.on, pop = open ? Math.min(9, Math.round(o.t * .7)) : 0;
+      if (open) bitmap(c, TEDDY, x - 4, y - 8 - pop + (pop === 9 ? Math.round(Math.sin(o.t * .12)) : 0), { b: "#b87843", e: "#1c1226", w: "#f3e2c8", k: "#1c1226", r: "#5ce08a" });
+      px(c, x - 6, y - 9, "#2456a8", 13, 9); px(c, x - 6, y - 9, "#3f7fdc", 9, 9); px(c, x - 1, y - 9, "#ffd45c", 3, 9);
+      const lx = open ? x + 9 : x, ly = open ? y : y - 9;
+      if (open) { px(c, x + 8, y - 11, "#5a98ee", 3, 11); px(c, x + 8, y - 7, "#ffd45c", 3, 3); }
+      else {
+        px(c, lx - 7, ly - 3, "#5a98ee", 15, 3); px(c, lx - 1, ly - 3, "#ffd45c", 3, 3);
+        px(c, lx - 4, ly - 6, "#ffd45c", 3, 3); px(c, lx + 2, ly - 6, "#ffd45c", 3, 3); px(c, lx - 3, ly - 5, "#c98f22"); px(c, lx + 3, ly - 5, "#c98f22");
+      }
+    } },
+    lamp: { w: 11, h: 33, name: "โคมไฟ", spot: [37, 40], draw(c, x, y, o) {
+      px(c, x - 3, y - 2, "#23264e", 7, 2);
+      for (let j = 2; j < 22; j++) px(c, x - 1, y - j - 1, Math.floor(j / 3) % 2 ? "#f6f9ff" : "#d63a4c", 3);
+      px(c, x - 4, y - 24, "#23264e", 9, 1); px(c, x - 3, y - 30, "#23264e", 7, 6);
+      px(c, x - 2, y - 30, o.on ? "#ffe89a" : "#59649c", 5, 6); px(c, x, y - 30, o.on ? "#fff" : "#59649c", 1, 6);
+      px(c, x - 4, y - 31, "#23264e", 9, 1); px(c, x - 3, y - 32, "#f6f9ff", 7, 1); px(c, x - 1, y - 33, "#f6f9ff", 3, 1);
+      px(c, x - 2, y - 22, "#2f9e5c", 5, 2); px(c, x, y - 22, "#ffd45c", 1, 2);
+      if (o.on) { glow(c, x, y - 27, 19, [255, 200, 90], .5); }
+    } },
+  };
+
+  // --- สถานะ ---
+  const items = Object.keys(KINDS).map(kind => ({ kind, in: false, x: 0, y: 0, z: 0, vz: 0, on: false, t: 9999, count: 0, flip: false }));
+  const placed = () => items.filter(o => o.in);
+  const flakes = Array.from({ length: 150 }, () => ({ x: 0, y: 0, vx: 0, vy: 0, rest: true, ph: rand(0, 6), big: Math.random() < .25 }));
+  for (const s of flakes) { s.floor = rand(FLOOR_MIN - 2, 49); s.x = rand(-1, 1) * Math.sqrt((R - 4) ** 2 - s.floor ** 2); s.y = s.floor; }
+  const globe = { x: 0, y: 0, vx: 0, vy: 0, tx: 0, ty: 0 };
+  let sparks = [], air = [];         // ละอองในลูกแก้ว / นอกลูกแก้ว
+  let state = "play", stateT = 0, light = 0, cam = 0, energy = 0, frame = 0, tapped = false;
+  let drag = null, autoShake = 0, moonTaps = 0, moonPulse = 0, santa = null;
+
+  // --- จัดวางบนจอ ---
+  function layout(w, h, introH) {
+    W = w; H = h;
+    GX = Math.floor(W / 2);
+    const used = introH + R * 2 + 18 + 48 + 8, free = Math.max(0, H - used);
+    const top = Math.min(introH, Math.max(4, H - (used - introH)));
+    GY = Math.floor(top + R + 2 + free * .35);
+    GY_END = Math.min(GY, R + 14);
+    TY = Math.min(H - 8, GY + BASE_BOTTOM + 44 + Math.floor(free * .25));
+    MX = Math.min(GX + 96, W - 16); MY = 20;
+    // แถวของที่ยังไม่ได้หยิบ
+    const total = items.reduce((n, o) => n + KINDS[o.kind].w, 0), gap = Math.min(16, (W - total) / (items.length + 1));
+    let x = (W - total - gap * (items.length - 1)) / 2;
+    for (const o of items) { const kw = KINDS[o.kind].w; o.hx = Math.round(x + kw / 2); o.hy = TY; x += kw + gap; }
+    paintSky(); paintLand();
+    const rnd = seeded(11);
+    twinkles = Array.from({ length: Math.ceil(W * H / 2600) }, () => [Math.floor(rnd() * W), Math.floor(rnd() * GY), rnd() * 6]);
+  }
+  function resize() {
+    const dpr = window.devicePixelRatio || 1, vw = innerWidth * dpr, vh = innerHeight * dpr;
+    const s = Math.max(1, Math.floor(Math.min(vw / 160, vh / 270)));
+    cs = s / dpr;
+    canvas.width = Math.ceil(vw / s); canvas.height = Math.ceil(vh / s);
+    canvas.style.width = canvas.width * cs + "px";   // 1 พิกเซลเกม = จำนวนเต็มของพิกเซลจอ
+    canvas.style.height = canvas.height * cs + "px";
+    layout(canvas.width, canvas.height, Math.ceil((to ? 100 : 72) / cs));
+    const top = (GY_END + BASE_BOTTOM + 3) * cs;
+    $("ending").style.top = top + "px";
+    $("ending").style.maxHeight = Math.max(120, innerHeight - top - 12) + "px";
+  }
+  function paintSky() {
+    sky.width = W; sky.height = H;
+    const rnd = seeded(7), cols = [[14,16,58],[20,28,92],[28,44,128],[44,68,164],[96,88,170]];
+    dither(sctx, W, H, (x, y, t) => {
+      const r = Math.hypot(x - MX, y - MY);
+      return r < 24 && (1 - (r - 9) / 15) * .7 > t ? [92, 122, 206] : ramp(cols, y / (GY + 60), t);
+    });
+    for (let i = 0; i < W * H / 620; i++) {
+      const x = rnd() * W, y = rnd() * (GY + 20);
+      if (Math.hypot(x - MX, y - MY) > 12) px(sctx, x, y, "#beceFA");
+    }
+    disc(sctx, MX, MY, 9, "#faf3c8");
+    disc(sctx, MX - 4, MY - 3, 2, "#e4d8a4"); disc(sctx, MX + 3, MY + 3, 2, "#e4d8a4"); disc(sctx, MX + 2, MY - 5, 1, "#e4d8a4");
+  }
+  function paintLand() {
+    land.width = W; land.height = H + 120;
+    const rnd = seeded(23), g = GY + BASE_BOTTOM - 14;
+    for (let x = 0; x < W; x++) {
+      px(lctx, x, Math.floor(g - 24 + 9 * Math.sin(x * .045 + 1) + 3 * Math.sin(x * .13)), "#2a3480", 1, land.height);
+      px(lctx, x, Math.floor(g - 10 + 6 * Math.sin(x * .06 + 4)), "#3d4c9e", 1, land.height);
+    }
+    for (let i = 0; i < W / 9; i++) {   // ป่าสนไกลๆ
+      const x = Math.floor(rnd() * W), h = 9 + Math.floor(rnd() * 9), y = Math.floor(g + 2 + rnd() * 3);
+      for (let j = 0; j < h; j++) { const w = Math.floor(j / h * 4 + (j % 4) * .4); px(lctx, x - w, y - h + j, "#1d2766", w * 2 + 1); }
+      px(lctx, x, y - h, "#c3d4f2", 1, 2);
+    }
+    const snow = [[214,226,250],[186,204,240],[150,172,224],[112,134,200]];
+    const [k, kc] = layer(W, land.height);
+    dither(kc, W, land.height, (x, y, t) => {
+      const top = g + 2 * Math.sin(x * .05) + 1;
+      return y < top ? null : ramp(snow, (y - top) / 130, t);
+    });
+    lctx.drawImage(k, 0, 0);
+    for (let i = 0; i < W / 3; i++) px(lctx, rnd() * W, g + 6 + rnd() * 110, "#fff");
+  }
+
+  // ฉากหลังในลูกแก้ว: กลางคืน กับตอนไฟสว่าง
+  const inner = [[[20,24,78],[32,48,122],[62,88,168],[110,130,200]], [[58,44,120],[128,80,158],[226,130,150],[255,196,140]]].map(cols => {
+    const [k, c] = layer(R * 2 + 1, R * 2 + 1);
+    dither(c, R * 2 + 1, R * 2 + 1, (x, y, t) => ramp(cols, y / (R + 34), t));
+    for (let x = 0; x <= R * 2; x++) {
+      const top = R + 26 + 4 * Math.sin(x * .07 + 1);
+      px(c, x, top, "#8ea6dc", 1, R);
+    }
+    return k;
+  });
+  const [ground, gctx] = layer(R * 2 + 1, R * 2 + 1);
+  dither(gctx, R * 2 + 1, R * 2 + 1, (x, y, t) => {
+    const top = R + 30 + ((x - R) ** 2) / 700 + Math.sin(x * .2) * .6;
+    return y < top ? null : ramp([[250,252,255],[226,236,252],[190,208,242]], (y - top) / 26, t);
+  });
+  const [mask, mctx] = layer(R * 2 + 1, R * 2 + 1);
+  disc(mctx, R, R, R - 1, "#000");
+  const [glass, zctx] = layer(R * 2 + 3, R * 2 + 3);
+  dither(zctx, R * 2 + 3, R * 2 + 3, (x, y, t) => {
+    const dx = x - R - 1, dy = y - R - 1, r = Math.hypot(dx, dy), a = Math.atan2(dy, dx);
+    if (r > R + .6) return null;
+    if (r > R - 1) return dx + dy < 0 ? [226, 240, 255] : [142, 168, 224];
+    if (r > R - 7 && r < R - 4 && a > -2.75 && a < -1.95) return [255, 255, 255];
+    if (r > R - 7 && r < R - 4.5 && a > -1.85 && a < -1.72) return [255, 255, 255];
+    if (r > R - 6 && r < R - 4 && a > .1 && a < .45) return [190, 212, 250];
+    return (r - R + 9) / 9 * .5 > t ? [150, 180, 236] : null;
+  });
+
+  // --- วาด ---
+  function drawItem(c, o, x, y) { KINDS[o.kind].draw(c, Math.round(x), Math.round(y), o, frame); }
+  function shadow(c, x, y, w, col) { px(c, x - w / 2, y - 1, col, Math.round(w), 2); px(c, x - w / 2 + 2, y + 1, col, Math.round(w) - 4, 1); }
+
+  function drawGlobe(c, gx, gy) {
+    const i = ictx;
+    i.globalCompositeOperation = "source-over";
+    i.drawImage(inner[0], 0, 0);
+    if (light > 0) { i.globalAlpha = Math.round(light * 12) / 12; i.drawImage(inner[1], 0, 0); i.globalAlpha = 1; }
+    i.drawImage(ground, 0, 0);
+    const back = flakes.filter((s, n) => n % 2), front = flakes.filter((s, n) => n % 2 === 0);
+    const snow = list => { for (const s of list) if (!s.rest) px(i, R + s.x, R + s.y, "#fff", s.big ? 2 : 1, s.big ? 2 : 1); };
+    snow(back);
+    for (const o of placed().filter(o => !(drag && drag.item === o && drag.moved)).sort((a, b) => a.y - b.y)) {
+      shadow(i, R + o.x, R + o.y, KINDS[o.kind].w * .8, "#a9bfe8");
+      drawItem(i, o, R + o.x, R + o.y - o.z);
+    }
+    for (const p of sparks) p.heart ? bitmap(i, HEART, R + p.x, R + p.y, p.col) : px(i, R + p.x, R + p.y, p.col, p.s, p.s);
+    snow(front);
+    if (light > 0) glow(i, R, R + 20, 60, [90, 60, 30], light * .5);
+    i.globalCompositeOperation = "destination-in"; i.drawImage(mask, 0, 0);
+
+    shadow(c, gx, gy + BASE_BOTTOM + 1, 112, "#8ba3dc");
+    c.drawImage(inside, gx - R, gy - R);
+    c.drawImage(glass, gx - R - 1, gy - R - 1);
+    if (drag && drag.item && drag.moved && overGlobe(drag.x, drag.y)) for (let a = 0; a < 48; a++)
+      px(c, gx + Math.cos(a * Math.PI / 24 + frame * .01) * (R + 3), gy + Math.sin(a * Math.PI / 24 + frame * .01) * (R + 3), "#ffe680");
+    // ฐานไม้
+    for (let y = BASE_TOP; y < BASE_BOTTOM; y++) {
+      const k = y - BASE_TOP, w = k < 4 ? 41 + k : k < 22 ? 44 + Math.floor((k - 4) / 5) : 51;
+      const col = k < 4 ? "#f2c14e" : k < 22 ? "#7c2d3e" : k < 24 ? "#f2c14e" : "#4d1a2b";
+      px(c, gx - w, gy + y, "#2c0f1c", w * 2 + 1); px(c, gx - w + 1, gy + y, col, w * 2 - 1);
+      if (k >= 4 && k < 22) { px(c, gx - w + 1, gy + y, "#a04254", 5); px(c, gx + w - 8, gy + y, "#5e2132", 8); }
+    }
+    for (let n = 0; n < 11; n++) {
+      const x = gx - 40 + n * 8, y = gy + BASE_TOP + 7 + (n % 2);
+      const on = light > n / 11 && (light < 1 || (Math.floor(frame / 22) + n) % 4);
+      px(c, x, y, on ? BULBS[n % 5] : "#4a2438", 2, 3);
+      if (on) glow(c, x, y + 1, 5, [130, 110, 70], .7);
+    }
+    px(c, gx - 13, gy + BASE_TOP + 12, "#a8741f", 27, 9); px(c, gx - 12, gy + BASE_TOP + 12, "#f2c14e", 25, 8);
+    bitmap(c, HEART, gx - 2, gy + BASE_TOP + 14, "#7c2d3e");
+  }
+
+  function draw(c) {
+    const ease = cam * cam * (3 - 2 * cam), shift = Math.round((GY - GY_END) * ease);
+    c.drawImage(sky, 0, 0);
+    for (const [x, y, ph] of twinkles) if (Math.sin(frame * .04 + ph) > .4) px(c, x, y, "#fff");
+    if (moonPulse > 0) glow(c, MX, MY, 24, [200, 180, 90], moonPulse / 30);
+    c.drawImage(land, 0, -shift);
+    if (cam < .5) for (const o of items) {
+      if (o.in) continue;
+      const held = drag && drag.item === o && drag.moved;
+      shadow(c, o.hx, o.hy - shift, KINDS[o.kind].w * .8, "#8ba3dc");
+      if (!held) drawItem(c, o, o.hx + (o.bx || 0), o.hy + (o.by || 0) - shift);
+    }
+    drawGlobe(c, GX + Math.round(globe.x), GY - shift + Math.round(globe.y));
+    if (santa) {
+      const y = santa.y + Math.sin(frame * .05) * 4, x = santa.x;
+      c.fillStyle = "#a8741f"; c.fillRect(Math.round(x + 16), Math.round(y + 9), 52, 1);
+      bitmap(c, SLEIGH, x, y, SLEIGH_PAL);
+      for (const n of [0, 1]) {
+        const dy = Math.sin(frame * .16 + n * 2) * 2;
+        bitmap(c, DEER, x + 25 + n * 23, y - 5 + dy, n ? { ...DEER_PAL, n: "#ff3b4e" } : DEER_PAL, true);
+        if (n) glow(c, x + 25 + 43, y + 1 + dy, 8, [255, 60, 70], .6);
+      }
+    }
+    for (const p of air) p.gift ? KINDS.gift.draw(c, Math.round(p.x), Math.round(p.y), { on: false, t: 0 }, frame) : px(c, p.x, p.y, p.col, p.s, p.s);
+    if (drag && drag.item && drag.moved) drawItem(c, drag.item, drag.x + drag.dx, drag.y + drag.dy);
+  }
+
+  // --- ลูกเล่นของแต่ละชิ้น ---
+  const burst = (x, y, n, cols, heart) => { for (let k = 0; k < n; k++) sparks.push({ x, y, vx: rand(-.9, .9), vy: rand(-1.6, -.3), g: .03, life: rand(35, 70), col: pick(cols), s: 1 + (k % 3 === 0), heart }); };
+  function poke(o) {
+    tapped = true; o.count++; o.t = 0;
+    if (o.kind === "house") { o.on = !o.on; beep(o.on ? [[523, 0, .08], [784, .08, .12]] : [[523, 0, .08], [330, .08, .12]]); }
+    if (o.kind === "tree") { o.on = true; beep([[784, 0, .07], [988, .07, .07], [1175, .14, .07], [1568, .21, .16]]); burst(o.x, o.y - 34, 8, ["#ffe680", "#fff"]); }
+    if (o.kind === "snowman") { beep([[392, 0, .09], [523, .11, .09], [440, .22, .09], [659, .33, .16]]); burst(o.x + 4, o.y - 26, 2, ["#ff7a98"], true); }
+    if (o.kind === "deer") {
+      o.on = true; if (o.count % 2 === 0) o.flip = !o.flip;
+      o.vz = o.count % 5 === 0 ? 3.3 : 2; beep([[330, 0, .05], [494, .05, .06], [740, .11, .1]]);
+      if (o.count % 5 === 0) burst(o.x, o.y - 10, 16, BULBS);
+    }
+    if (o.kind === "gift") { o.on = !o.on; if (o.on) { burst(o.x, o.y - 10, 20, BULBS); beep([[523, 0, .06], [659, .06, .06], [784, .12, .06], [1047, .18, .2]]); } else beep([[262, 0, .08]]); }
+    if (o.kind === "lamp") { o.on = !o.on; beep([[o.on ? 880 : 440, 0, .1]], "triangle", .12); }
+    if (o.kind !== "deer") o.vz = .9;
+    hint();
+  }
+  function settle(o, x, y) {   // วางลงพื้นหิมะ ไม่ให้ล้นขอบแก้ว
+    const from = y;
+    o.y = clamp(y, FLOOR_MIN, FLOOR_MAX);
+    const lim = Math.max(0, Math.sqrt((R - 3) ** 2 - o.y ** 2) - KINDS[o.kind].w * .38);
+    o.x = clamp(x, -lim, lim);
+    o.z = Math.max(0, o.y - from); o.vz = 0; o.in = true;
+    burst(o.x, o.y, 6, ["#fff", "#c3d4f2"]);
+    beep([[440, 0, .05], [587, .05, .08]]);
+    hint();
+  }
+  function hint(extra) {
+    const n = placed().length;
+    $("introHint").textContent = extra ||
+      (n === 0 ? "ลากของเข้าไปจัดในลูกแก้ว" :
+       !tapped ? "ลองแตะของในลูกแก้วดูสิ" :
+       n < NEED_ITEMS ? "ใส่ของเพิ่มอีกหน่อย" : "จัดเสร็จแล้ว ลากลูกแก้วไปมาเขย่าเลย");
+  }
+  function released() {   // ปล่อยมือหลังเขย่า
+    if (state !== "play") { energy = 0; return; }
+    if (placed().length < NEED_ITEMS) { if (energy > 40) hint("ใส่ของให้ครบ " + NEED_ITEMS + " ชิ้นก่อน แล้วเขย่าอีกที"); energy = 0; return; }
+    if (energy < NEED_SHAKE) { if (energy > 20) hint("เขย่าแรงกว่านี้อีก"); return; }
+    state = "settle"; stateT = 0; energy = 0;
+    $("intro").hidden = true;
+    jingle();
+  }
+  function backToPlay() {
+    state = "play"; stateT = 0; energy = 0;
+    $("ending").hidden = true; $("intro").hidden = false; hint();
+    canvas.focus({ preventScroll: true });
+  }
+  function tapMoon() {
+    moonTaps++; moonPulse = 30;
+    beep([[[659, 784, 988][(moonTaps - 1) % 3], 0, .2]], "triangle", .12);
+    if (moonTaps % 3 === 0 && !santa) {
+      santa = { x: -80, y: Math.min(MY + 30, GY), drop: 0 };
+      beep([0, .15, .3, .6, .75, .9].map(t => [1568, t + .2, .08]), "square", .03);
+    }
+  }
+
+  // --- เวลาเดิน (60 ครั้งต่อวินาที) ---
+  function update() {
+    frame++; stateT++;
+    if (moonPulse) moonPulse--;
+    for (const o of items) {
+      o.t++;
+      if (o.z > 0 || o.vz > 0) {
+        o.z += o.vz; o.vz -= .13;
+        if (o.z <= 0) { o.z = 0; o.vz = o.vz < -1.4 ? -o.vz * .3 : 0; }
+      }
+      if (o.bx || o.by) { o.bx *= .8; o.by *= .8; if (Math.abs(o.bx) + Math.abs(o.by) < 1) o.bx = o.by = 0; }
+      if (o.in && o.kind === "house" && o.on && frame % 45 === 0) sparks.push({ x: o.x + 8, y: o.y - 39, vx: .08, vy: -.22, g: 0, life: 90, col: state === "play" ? "#dfe8fb" : "#ff7a98", s: 2, heart: state !== "play" });
+    }
+    // ลูกแก้ว
+    if (autoShake > 0) {
+      autoShake--; globe.tx = Math.sin(autoShake * .35) * 18; globe.ty = 0;
+      if (!autoShake) released();
+    }
+    const px0 = globe.x, py0 = globe.y, ov = globe.vx, ow = globe.vy;
+    const held = (drag && drag.globe) || autoShake > 0;
+    if (held) { globe.x += (globe.tx - globe.x) * .4; globe.y += (globe.ty - globe.y) * .4; globe.vx = globe.x - px0; globe.vy = globe.y - py0; }
+    else {
+      globe.vx = (globe.vx - globe.x * .16) * .8; globe.vy = (globe.vy - globe.y * .16) * .8;
+      globe.x += globe.vx; globe.y += globe.vy;
+      if (Math.abs(globe.x) + Math.abs(globe.y) + Math.abs(globe.vx) < .2) globe.x = globe.y = globe.vx = globe.vy = 0;
+    }
+    const speed = Math.hypot(globe.vx, globe.vy), ax = globe.vx - ov, ay = globe.vy - ow;
+    if (held) energy += speed;
+    if (held && speed > 2.5) {
+      if (frame % 6 === 0) beep([[rand(1800, 2600), 0, .03]], "square", .012);
+      for (const o of placed()) if (!o.z && Math.random() < .15) o.vz = rand(.5, 1.3);
+    }
+    // หิมะ
+    for (const s of flakes) {
+      if (s.rest) {
+        if (speed > .8 && Math.random() < speed * .06) { s.rest = false; s.vy = -rand(.5, 1.2) * Math.min(3, speed * .6); s.vx = rand(-1.5, 1.5); }
+        else if (Math.random() < .0004) { s.rest = false; s.x = rand(-30, 30); s.y = -R + 14; s.vx = s.vy = 0; }
+        else continue;
+      }
+      s.vx += -ax * .3 + rand(-1, 1) * speed * .14; s.vy += -ay * .3 + rand(-1.1, .9) * speed * .14;
+      s.vx = clamp(s.vx * .965 + Math.sin(frame * .03 + s.ph) * .008, -4, 4);
+      s.vy = clamp((s.vy + .012) * .965, -4, 4);
+      s.x += s.vx; s.y += s.vy;
+      const r = Math.hypot(s.x, s.y);
+      if (r > R - 3) {
+        const nx = s.x / r, ny = s.y / r, d = s.vx * nx + s.vy * ny;
+        s.x = nx * (R - 3); s.y = ny * (R - 3);
+        if (d > 0) { s.vx -= 1.5 * d * nx; s.vy -= 1.5 * d * ny; }
+      }
+      if (s.y >= s.floor && s.vy > 0) {
+        if (speed < .8) { s.rest = true; s.floor = rand(FLOOR_MIN - 2, 49); } else s.vy = -Math.abs(s.vy) * .6;
+      }
+    }
+    for (const list of [sparks, air]) for (const p of list) { p.x += p.vx; p.y += p.vy; p.vy += p.g || 0; p.life--; }
+    sparks = sparks.filter(p => p.life > 0); air = air.filter(p => p.life > 0 && p.y < H + 20);
+    // ซานต้า
+    if (santa) {
+      santa.x += 1.1;
+      if (frame % 3 === 0) air.push({ x: santa.x + rand(-2, 4), y: santa.y + rand(4, 14), vx: -.2, vy: .15, life: 50, col: pick(["#ffe680", "#fff", "#ffb3c4"]), s: 1 });
+      if (santa.x > W * (.2 + santa.drop * .3) && santa.drop < 3) { santa.drop++; air.push({ gift: true, x: santa.x + 6, y: santa.y + 18, vx: .3, vy: 0, g: .02, life: 400 }); }
+      if (santa.x > W + 90) santa = null;
+    }
+    // ตอนจบ
+    const on = state !== "play";
+    light = clamp(light + (on ? (stateT > 40 ? .007 : 0) : -.03), 0, 1);
+    cam = clamp(cam + (state === "end" ? (calm ? 1 : .02) : -.04), 0, 1);
+    if (state === "settle") {
+      const list = placed(), n = (stateT - 50) / 18;
+      if (Number.isInteger(n) && list[n]) { const o = list[n]; o.t = 0; if (o.kind !== "snowman") o.on = true; o.vz = 1.2; burst(o.x, o.y - 14, 5, ["#ffe680", "#fff"]); }
+      if (stateT === 210) { state = "end"; stateT = 0; }
+    }
+    if (state === "end") {
+      if (stateT === (calm ? 2 : 48)) { $("ending").hidden = false; $("ending").scrollTop = 0; }
+      if (frame % (calm ? 60 : 12) === 0) air.push({ x: rand(0, W), y: -2, vx: rand(-.15, .15), vy: rand(.4, .8), life: 900, col: "#fff", s: Math.random() < .3 ? 2 : 1 });
+      if (frame % 90 === 0) sparks.push({ x: rand(-40, 36), y: 20, vx: 0, vy: -.35, g: 0, life: 150, col: pick(["#ff7a98", "#ffb3c4"]), s: 1, heart: true });
+    }
+  }
+
+  // --- นิ้ว / เมาส์ ---
+  const shiftNow = () => Math.round((GY - GY_END) * cam * cam * (3 - 2 * cam));
+  const centre = () => [GX + globe.x, GY - shiftNow() + globe.y];
+  function overGlobe(x, y) { const [a, b] = centre(); return Math.hypot(x - a, y - b) < R + 8; }
+  function at(e) { const r = canvas.getBoundingClientRect(); return [(e.clientX - r.left) / cs, (e.clientY - r.top) / cs]; }
+  function itemAt(x, y) {
+    const [a, b] = centre();
+    const hit = (o, ox, oy, pad) => { const k = KINDS[o.kind]; return Math.abs(x - ox) <= Math.max(k.w, 14) / 2 + pad && y <= oy + pad && y >= oy - k.h - pad; };
+    const inGlobe = placed().sort((p, q) => q.y - p.y).find(o => hit(o, a + o.x, b + o.y - o.z, 1));
+    if (inGlobe) return inGlobe;
+    return cam === 0 && items.find(o => !o.in && hit(o, o.hx, o.hy, 3));
+  }
+  canvas.addEventListener("pointerdown", e => {
+    if (drag || autoShake || e.button) return;
+    wake();
+    const [x, y] = at(e), o = itemAt(x, y), [a, b] = centre();
+    const base = { id: e.pointerId, x, y, sx: x, sy: y, moved: false };
+    if (o) drag = { ...base, item: o, dx: (o.in ? a + o.x : o.hx) - x, dy: (o.in ? b + o.y : o.hy) - y };
+    else if (overGlobe(x, y) || (Math.abs(x - a) < 54 && y > b && y < b + BASE_BOTTOM + 4)) drag = { ...base, globe: true, ox: globe.x, oy: globe.y };
+    else if (Math.hypot(x - MX, y - MY) < 16) tapMoon();
+    if (drag) { try { canvas.setPointerCapture(e.pointerId); } catch {} globe.tx = globe.x; globe.ty = globe.y; canvas.style.cursor = "grabbing"; }
+  });
+  canvas.addEventListener("pointermove", e => {
+    const [x, y] = at(e);
+    if (!drag) { canvas.style.cursor = itemAt(x, y) || overGlobe(x, y) ? "grab" : Math.hypot(x - MX, y - MY) < 16 ? "pointer" : "default"; return; }
+    if (e.pointerId !== drag.id) return;
+    drag.x = x; drag.y = y;
+    if (Math.hypot(x - drag.sx, y - drag.sy) > 3) drag.moved = true;
+    if (drag.globe) { globe.tx = clamp(drag.ox + x - drag.sx, -26, 26); globe.ty = clamp(drag.oy + y - drag.sy, -18, 8); }
+  });
+  function drop(e) {
+    if (!drag || e.pointerId !== drag.id) return;
+    const d = drag; drag = null; canvas.style.cursor = "default";
+    if (d.globe) return released();
+    const o = d.item, cancelled = e.type === "pointercancel";
+    if (!d.moved) {
+      if (cancelled) return;
+      if (o.in) poke(o); else { o.by = -5; o.bx = 0; beep([[392, 0, .05]]); hint("ลากไปใส่ในลูกแก้วได้เลย"); }
+      return;
+    }
+    const [a, b] = centre(), fx = d.x + d.dx, fy = d.y + d.dy, mid = fy - KINDS[o.kind].h / 2;
+    if (!cancelled && (overGlobe(d.x, d.y) || overGlobe(fx, mid))) settle(o, fx - a, fy - b);
+    else if (o.in && (state !== "play" || cancelled)) settle(o, o.x, o.y);
+    else { o.in = false; o.bx = fx - o.hx; o.by = fy - o.hy; beep([[330, 0, .06]]); hint(); }
+  }
+  canvas.addEventListener("pointerup", drop);
+  canvas.addEventListener("pointercancel", drop);
+  canvas.addEventListener("contextmenu", e => e.preventDefault());
+  canvas.addEventListener("keydown", e => {
+    if ((e.key !== " " && e.key !== "Enter") || e.repeat) return;
+    e.preventDefault(); wake();
+    if (drag || autoShake || state === "settle") return;
+    const o = state === "play" && items.find(o => !o.in);
+    if (o) { settle(o, ...KINDS[o.kind].spot); poke(o); hint(); } else autoShake = 80;
+  });
+  $("again").onclick = backToPlay;
+  $("make").onclick = () => { location.hash = "make"; };
+
+  // --- บันทึกเป็นรูป (1080x1920 ขนาดสตอรี่) ---
+  function wrap(c, text, max) {
+    const seg = window.Intl && Intl.Segmenter ? new Intl.Segmenter("th", { granularity: "word" }) : null;
+    const out = [];
+    for (const para of text.split("\n")) {
+      let line = "";
+      const words = seg ? [...seg.segment(para)].map(s => s.segment) : para.split(/(\s+)/);
+      for (let w of words) {
+        if (c.measureText(line + w).width > max && line.trim()) { out.push(line.trim()); line = ""; }
+        while (c.measureText(w).width > max) {   // คำเดียวยาวเกินบรรทัด
+          let n = w.length - 1;
+          while (n > 1 && c.measureText(w.slice(0, n)).width > max) n--;
+          out.push(w.slice(0, n)); w = w.slice(n);
+        }
+        line += w;
+      }
+      out.push(line.trim());
+    }
+    return out;
+  }
+  function snapshot() {
+    const S = 6, [small, a] = layer(180, 320), [big, b] = layer(1080, 1920);
+    const keepAir = air, keepSanta = santa, keepCam = cam, keepGlobe = { ...globe };
+    layout(180, 320, 10);
+    GY = GY_END = R + 28; paintSky(); paintLand();
+    const rnd = seeded(5);
+    air = Array.from({ length: 50 }, () => ({ x: rnd() * 180, y: rnd() * 320, col: "#fff", s: rnd() < .3 ? 2 : 1 }));
+    santa = null; cam = 1; globe.x = globe.y = 0;
+    draw(a);
+    air = keepAir; santa = keepSanta; cam = keepCam; Object.assign(globe, keepGlobe);
+    const panelTop = (R + 28 + BASE_BOTTOM + 6) * S;
+    resize();
+    b.imageSmoothingEnabled = false; b.drawImage(small, 0, 0, 1080, 1920);
+    const face = getComputedStyle(document.body).fontFamily;
+    let size = 58, lines, total;
+    const build = () => {
+      const f = (n, w) => `${w} ${n}px ${face}`;
+      lines = [];
+      const add = (t, font, col) => { b.font = font; for (const l of wrap(b, t, 860)) lines.push([l, font, col]); };
+      if (to) add("ถึง " + to, f(size * .86, 700), "#f2c14e");
+      add(msg, f(size, 400), "#ffffff");
+      if (from) add("จาก " + from, f(size * .86, 700), "#f2c14e");
+      total = lines.length * size * 1.55;
+    };
+    build();
+    while (total > 1920 - panelTop - 150 && size > 24) { size -= 3; build(); }
+    const ph = Math.ceil((total + 80) / S) * S;
+    const box = (g, col) => { b.fillStyle = col; b.fillRect(60 - g, panelTop - g, 960 + g * 2, ph + g * 2); };
+    box(24, "#2c0f1c"); box(12, "#f2c14e"); box(0, "#5a2030");
+    b.textAlign = "center"; b.textBaseline = "middle";
+    lines.forEach(([t, font, col], n) => { b.font = font; b.fillStyle = col; b.fillText(t, 540, panelTop + 40 + (n + .5) * size * 1.55); });
+    return big;
+  }
+  let shotFile = null, shotUrl = "";
+  $("save").onclick = () => snapshot().toBlob(blob => {
+    if (!blob) return;
+    if (shotUrl) URL.revokeObjectURL(shotUrl);
+    shotUrl = URL.createObjectURL(blob);
+    shotFile = new File([blob], "snow-globe.png", { type: "image/png" });
+    $("shot").src = shotUrl;
+    $("photo").hidden = false; $("download").focus();
+  }, "image/png");
+  $("download").onclick = async () => {
+    if (matchMedia("(pointer: coarse)").matches && navigator.canShare && navigator.canShare({ files: [shotFile] })) {
+      try { await navigator.share({ files: [shotFile] }); return; }
+      catch (err) { if (err.name === "AbortError") return; }
+    }
+    const a = document.createElement("a");
+    a.href = shotUrl; a.download = shotFile.name; a.click();
+  };
+  const closePhoto = () => { $("photo").hidden = true; $("save").focus(); };
+  $("closePhoto").onclick = closePhoto;
+  addEventListener("keydown", e => { if (e.key === "Escape" && !$("photo").hidden) closePhoto(); });
+
+  addEventListener("resize", resize);
+  resize(); hint();
+  let last = performance.now(), acc = 0;
+  requestAnimationFrame(function loop(now) {
+    acc = Math.min(acc + now - last, 200); last = now;
+    while (acc >= 1000 / 60) { update(); acc -= 1000 / 60; }
+    draw(ctx);
+    requestAnimationFrame(loop);
+  });
+}
+</script>
+</body>
+</html>
