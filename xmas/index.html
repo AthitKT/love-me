@@ -45,7 +45,7 @@
   canvas:focus-visible { outline-offset: -3px; }
   .sheet { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 16px; background: #100e2cf2; text-align: center; }
   .sheet img { min-height: 0; max-width: 100%; flex: 0 1 auto; max-height: calc(100% - 120px); border: 4px solid var(--gold); }
-  .sheet p { margin: 0; color: var(--mist); }
+  .sheet p { margin: 0; color: var(--mist); text-wrap: pretty; }
   .sheet h2 { margin: 0; font-size: 1.4rem; color: var(--moon); }
   .sheet .form { width: min(400px, 100%); display: grid; gap: 12px; text-align: left; }
   .sheet label { font-weight: 700; }
@@ -53,7 +53,8 @@
   #maker h1 { font-size: 1.6rem; margin: 0 0 4px; color: var(--moon); }
   #maker label { display: block; margin: 18px 0 4px; font-weight: 700; }
   #maker input, #maker textarea, .sheet input, .sheet textarea { width: 100%; font: inherit; padding: 10px 12px; color: #fff; background: #1c2260; border: 2px solid #5a6cc0; border-radius: 0; }
-  #maker .lead, #maker .note { color: var(--mist); margin: 0; }
+  #maker .lead { color: var(--mist); margin: 0; }
+  #create { width: 100%; min-height: 52px; margin-top: 28px; font-size: 1.15rem; }
   #maker .row { justify-content: flex-start; margin: 10px 0; }
   .chip { background: #2c3688; color: #fff; }
   .chip:hover { background: #3d49a8; }
@@ -106,11 +107,12 @@
   <section id="replyBox" class="sheet" role="dialog" aria-labelledby="replyTitle" hidden>
     <div class="form">
       <h2 id="replyTitle"></h2>
-      <p>คนที่เปิดลิงก์จะเห็นฉากที่คุณจัดไว้</p>
-      <label for="rMsg">ข้อความ</label>
+      <p id="rLead"></p>
+      <label id="rMsgLabel" for="rMsg">ข้อความ</label>
       <textarea id="rMsg" rows="3" maxlength="200"></textarea>
       <label for="rLink">ลิงก์สำหรับส่ง</label>
       <input id="rLink" readonly>
+      <p>ใครมีลิงก์นี้ก็อ่านชื่อและข้อความได้</p>
       <div class="row">
         <button id="rSend" type="button">คัดลอกลิงก์</button>
         <button id="rClose" class="quiet" type="button">ปิด</button>
@@ -120,25 +122,21 @@
 </main>
 
 <main id="maker" hidden>
-  <h1>ส่งลูกแก้วหิมะให้ใครสักคน</h1>
-  <p class="lead">กรอกแล้วคัดลอกลิงก์ไปส่งได้เลย</p>
-  <label for="fTo">ชื่อคนรับ</label>
-  <input id="fTo" maxlength="40" autocomplete="off">
-  <label for="fMsg">ข้อความบนฐานลูกแก้ว</label>
-  <textarea id="fMsg" rows="3" maxlength="200"></textarea>
-  <div class="row">
-    <button class="chip" type="button" data-tone="friend">ข้อความให้เพื่อน</button>
-    <button class="chip" type="button" data-tone="love">ข้อความให้แฟน</button>
-  </div>
-  <label for="fFrom">จาก (ไม่ใส่ก็ได้)</label>
-  <input id="fFrom" maxlength="40" autocomplete="off">
-  <label for="fLink">ลิงก์สำหรับส่ง</label>
-  <input id="fLink" readonly>
-  <div class="row">
-    <button id="copy" type="button">คัดลอกลิงก์</button>
-    <button id="preview" class="quiet" type="button">ลองเปิดดู</button>
-  </div>
-  <p class="note">ใครมีลิงก์นี้ก็อ่านชื่อและข้อความได้</p>
+  <h1>ทำลูกแก้วหิมะให้ใครสักคน</h1>
+  <p class="lead" id="mLead">ใส่ชื่อกับข้อความก่อน แล้วไปจัดฉากในลูกแก้วกัน</p>
+  <form id="mForm">
+    <label for="fTo">ทำให้ใคร</label>
+    <input id="fTo" maxlength="40" autocomplete="off" placeholder="ชื่อคนรับ">
+    <label for="fMsg">อยากบอกอะไร</label>
+    <textarea id="fMsg" rows="3" maxlength="200"></textarea>
+    <div class="row">
+      <button class="chip" type="button" data-tone="friend">ตัวอย่างสำหรับเพื่อน</button>
+      <button class="chip" type="button" data-tone="love">ตัวอย่างสำหรับแฟน</button>
+    </div>
+    <label for="fFrom">จากใคร (ไม่ใส่ก็ได้)</label>
+    <input id="fFrom" maxlength="40" autocomplete="off" placeholder="ชื่อคุณ">
+    <button id="create" type="submit">สร้างลูกแก้ว</button>
+  </form>
 </main>
 
 <script>
@@ -167,36 +165,36 @@ async function copyFrom(input, button) {
 
 if (params.has("make")) startMaker(); else startGame();
 
-// ===== หน้าสร้างลิงก์ (เปิดด้วย #make) =====
+// ===== หน้าเริ่มทำลูกแก้ว (เปิดด้วย #make) =====
 function startMaker() {
   $("maker").hidden = false;
   $("fMsg").placeholder = DEFAULT_MESSAGE;
-  const build = () => {
-    const q = new URLSearchParams();
-    for (const [key, id] of [["to", "fTo"], ["msg", "fMsg"], ["from", "fFrom"]]) {
-      const v = $(id).value.trim();
-      if (v) q.set(key, v);
-    }
-    const s = q.toString();
-    $("fLink").value = location.href.split("#")[0] + (s ? "#" + s : "");
-    $("copy").textContent = "คัดลอกลิงก์";
-  };
-  for (const id of ["fTo", "fMsg", "fFrom"]) $(id).addEventListener("input", build);
+  const fields = [["to", "fTo", 40], ["msg", "fMsg", 200], ["from", "fFrom", 40]];
+  for (const [key, id, max] of fields) $(id).value = read(key, max);
+  if (params.has("s")) {   // กลับมาแก้ข้อความ ฉากที่จัดไว้ยังอยู่
+    $("mLead").textContent = "แก้เสร็จแล้วกลับไปที่ลูกแก้วได้เลย ฉากที่จัดไว้ยังอยู่ครบ";
+    $("create").textContent = "กลับไปที่ลูกแก้ว";
+  }
   for (const b of document.querySelectorAll("[data-tone]")) b.onclick = () => {
     const list = TONES[b.dataset.tone];
     $("fMsg").value = list[(list.indexOf($("fMsg").value) + 1) % list.length];
-    build();
   };
-  build();
-  $("copy").onclick = () => copyFrom($("fLink"), $("copy"));
-  $("preview").onclick = () => window.open($("fLink").value, "_blank");
+  $("mForm").onsubmit = e => {
+    e.preventDefault();
+    const q = new URLSearchParams();
+    for (const [key, id] of fields) { const v = $(id).value.trim(); if (v) q.set(key, v); }
+    for (const key of ["th", "s"]) if (params.get(key)) q.set(key, params.get(key));
+    history.replaceState(null, "", "#make=1&" + q);   // กดย้อนกลับแล้วข้อความยังอยู่
+    location.hash = "new=1&" + q;
+  };
 }
 
 // ===== ลูกแก้วหิมะ =====
 function startGame() {
   $("game").hidden = false;
   const to = read("to", 40), from = read("from", 40), msg = read("msg", 200) || DEFAULT_MESSAGE;
-  $("introTo").textContent = to ? "ถึง " + to : "";
+  const making = params.has("new");   // กำลังทำให้คนอื่น: ไม่ต้องแกะกล่อง จัดฉากเองแล้วส่งตอนจบ
+  $("introTo").textContent = to ? (making ? "ทำให้ " : "ถึง ") + to : "";
   $("endTo").textContent = to ? "ถึง " + to : "";
   $("endTo").hidden = !to;
   $("endMsg").textContent = msg;
@@ -766,7 +764,8 @@ function startGame() {
        fromFriend ? "ฉากนี้จัดมาให้คุณ\nลองเขย่าดูสิ" :
        n === 0 ? "ลากของเข้าไปจัดในลูกแก้ว" :
        !tapped ? "ลองแตะของในลูกแก้วดูสิ" :
-       n < NEED_ITEMS ? "ใส่ของเพิ่มอีกหน่อย" : "จัดเสร็จแล้ว\nลากลูกแก้วเขย่าเลย")).replace("ลูกแก้ว", "ลูก\u2060แก้ว");   // \u2060 = ห้ามตัดบรรทัดกลางคำ
+       n < NEED_ITEMS ? "ใส่ของเพิ่มอีกหน่อย" :
+       making ? "จัดเสร็จแล้ว\nเขย่าลูกแก้วแล้วส่งได้เลย" : "จัดเสร็จแล้ว\nลากลูกแก้วเขย่าเลย")).replace("ลูกแก้ว", "ลูก\u2060แก้ว");   // \u2060 = ห้ามตัดบรรทัดกลางคำ
   }
   function released() {   // ปล่อยมือหลังเขย่า
     if (state !== "play") { energy = 0; return; }
@@ -868,7 +867,7 @@ function startGame() {
     if (state === "settle") {
       const list = placed(), n = (stateT - 50) / 18;
       if (Number.isInteger(n) && list[n]) { const o = list[n]; o.t = 0; if (o.kind !== "snowman") o.on = true; o.vz = 1.2; burst(o.x, o.y - 14, 5, ["#ffe680", "#fff"]); }
-      if (stateT === 210) { state = "end"; stateT = 0; }
+      if (stateT === 210) { state = "end"; stateT = 0; if (making) history.replaceState(null, "", "#new=1&" + sceneParams()); }   // รีเฟรชแล้วฉากไม่หาย
     }
     if (state === "end") {
       if (stateT === (calm ? 2 : 48)) { $("ending").hidden = false; $("ending").scrollTop = 0; }
@@ -943,25 +942,37 @@ function startGame() {
     if (o) { settle(o, ...KINDS[o.kind].spot); poke(o); hint(); } else autoShake = 80;
   });
   $("again").onclick = backToPlay;
-  $("make").onclick = () => { location.hash = "make"; };
+  $("make").textContent = making ? "แก้ข้อความ" : "ทำส่งให้คนอื่น";
+  $("make").onclick = () => { location.hash = making ? "make=1&" + sceneParams() : "make"; };
 
   // --- ส่งฉากกลับหาคนส่ง ---
   const canShare = matchMedia("(pointer: coarse)").matches && !!navigator.share;
-  $("reply").textContent = from ? "ส่งฉากกลับ" : "ส่งฉากนี้ต่อ";
-  $("replyTitle").textContent = from ? "ส่งฉากนี้กลับหา " + from : "ส่งฉากนี้ให้ใครสักคน";
-  $("rMsg").placeholder = DEFAULT_REPLY;
-  function buildReply() {
+  $("reply").textContent = making ? "ส่งลูกแก้ว" : from ? "ส่งฉากกลับ" : "ส่งฉากนี้ต่อ";
+  $("replyTitle").textContent = making ? (to ? "ส่งลูกแก้วให้ " + to : "ส่งลูกแก้ว") : from ? "ส่งฉากนี้กลับหา " + from : "ส่งฉากนี้ให้ใครสักคน";
+  $("rLead").textContent = making ? (to || "คนรับ") + " จะได้กล่องของขวัญ แกะแล้วเจอลูกแก้วที่คุณจัดไว้" : "คนที่เปิดลิงก์จะเห็นฉากที่คุณจัดไว้";
+  $("rMsg").hidden = $("rMsgLabel").hidden = making;
+  function sceneParams() {   // ชื่อ ข้อความ บรรยากาศ และฉาก ตามที่คนทำกรอกไว้
     const q = new URLSearchParams();
-    if (from) q.set("to", from);
-    q.set("msg", $("rMsg").value.trim() || DEFAULT_REPLY);
-    if (to) q.set("from", to);
+    if (to) q.set("to", to);
+    if (read("msg", 200)) q.set("msg", msg);
+    if (from) q.set("from", from);
     if (themeName !== "night") q.set("th", themeName);
     q.set("s", packScene());
+    return q;
+  }
+  $("rMsg").placeholder = DEFAULT_REPLY;
+  function buildReply() {
+    const q = sceneParams();
+    if (!making) {   // ส่งกลับ: สลับคนรับกับคนส่ง
+      q.set("msg", $("rMsg").value.trim() || DEFAULT_REPLY);
+      from ? q.set("to", from) : q.delete("to");
+      to ? q.set("from", to) : q.delete("from");
+    }
     $("rLink").value = location.href.split("#")[0] + "#" + q;
     $("rSend").textContent = canShare ? "ส่งลิงก์" : "คัดลอกลิงก์";
   }
   $("rMsg").addEventListener("input", buildReply);
-  $("reply").onclick = () => { buildReply(); $("replyBox").hidden = false; $("rMsg").focus(); };
+  $("reply").onclick = () => { buildReply(); $("replyBox").hidden = false; $(making ? "rSend" : "rMsg").focus(); };
   $("rSend").onclick = async () => {
     if (canShare) {
       try { await navigator.share({ url: $("rLink").value }); return; }
@@ -1047,8 +1058,12 @@ function startGame() {
   addEventListener("keydown", e => { if (e.key !== "Escape") return; if (!$("photo").hidden) closePhoto(); if (!$("replyBox").hidden) closeReply(); });
 
   addEventListener("resize", resize);
-  fromFriend = loadScene(read("s", 60));
-  for (const o of items) o.hide = true;
+  fromFriend = loadScene(read("s", 60)) && !making;
+  if (making) {
+    state = "play"; $("themes").hidden = false;
+    if (placed().length >= NEED_ITEMS) { state = "end"; cam = light = 1; tapped = true; $("intro").hidden = true; }   // แก้ข้อความเสร็จ กลับมาหน้าส่งเลย
+  }
+  else for (const o of items) o.hide = true;
   resize(); hint();
   let last = performance.now(), acc = 0;
   requestAnimationFrame(function loop(now) {
