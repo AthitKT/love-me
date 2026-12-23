@@ -6,7 +6,14 @@
 <title>ลูกแก้วหิมะ</title>
 <meta name="description" content="มีลูกแก้วหิมะมาให้จัด ลองเขย่าดูสิ">
 <meta property="og:title" content="มีลูกแก้วหิมะมาให้ 🔮">
-<meta property="og:description" content="จัดฉากข้างใน แล้วเขย่าดูสิ">
+<meta property="og:description" content="แกะกล่อง จัดฉากข้างใน แล้วเขย่าดูสิ">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://athitkt.github.io/love-me/xmas/">
+<meta property="og:image" content="https://athitkt.github.io/love-me/xmas/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="ลูกแก้วหิมะภาพพิกเซล ข้างในมีบ้าน ต้นคริสต์มาส และตุ๊กตาหิมะ">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0e103a">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔮</text></svg>">
 <style>
@@ -17,10 +24,10 @@
   body { font-family: "Noto Sans Thai", "Sukhumvit Set", "Leelawadee UI", Thonburi, system-ui, sans-serif; line-height: 1.6; }
   #game { position: fixed; inset: 0; overflow: hidden; }
   canvas { display: block; image-rendering: pixelated; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
-  #intro { position: absolute; inset: max(16px, env(safe-area-inset-top)) 64px auto; max-width: 320px; margin: 0 auto; text-align: center; pointer-events: none; text-shadow: 0 2px 0 var(--night); overflow-wrap: anywhere; }
+  #intro { position: absolute; inset: max(16px, env(safe-area-inset-top)) 64px auto; margin: 0 auto; text-align: center; pointer-events: none; text-shadow: 0 2px 0 var(--night), 2px 0 0 var(--night), -2px 0 0 var(--night), 0 -2px 0 var(--night), 0 4px 0 var(--night); overflow-wrap: anywhere; }
   #intro p { margin: 0; }
-  #introTo { font-size: 1.4rem; font-weight: 700; color: var(--moon); line-height: 1.4; }
-  #introHint { color: #fff; line-height: 1.5; text-wrap: balance; }
+  #introTo { font-size: clamp(1.4rem, 1.1rem + 1.2vw, 1.8rem); font-weight: 700; color: var(--moon); line-height: 1.4; }
+  #introHint { font-size: clamp(1.2rem, 0.95rem + 1.2vw, 1.7rem); font-weight: 700; color: #fff; line-height: 1.4; white-space: pre-line; text-wrap: balance; }
   #sound { position: absolute; top: max(12px, env(safe-area-inset-top)); left: 12px; width: 44px; padding: 0; background: transparent; color: var(--mist); }
   #sound svg { display: block; margin: auto; }
   #sound[aria-pressed="false"] .on { display: none; }
@@ -36,23 +43,34 @@
   button.quiet { text-decoration: underline; padding: 6px 10px; }
   :focus-visible { outline: 3px solid var(--moon); outline-offset: 2px; }
   canvas:focus-visible { outline-offset: -3px; }
-  #photo { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 16px; background: #100e2cf2; text-align: center; }
-  #photo img { min-height: 0; max-width: 100%; flex: 0 1 auto; max-height: calc(100% - 120px); border: 4px solid var(--gold); }
-  #photo p { margin: 0; color: var(--mist); }
+  .sheet { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 16px; background: #100e2cf2; text-align: center; }
+  .sheet img { min-height: 0; max-width: 100%; flex: 0 1 auto; max-height: calc(100% - 120px); border: 4px solid var(--gold); }
+  .sheet p { margin: 0; color: var(--mist); }
+  .sheet h2 { margin: 0; font-size: 1.4rem; color: var(--moon); }
+  .sheet .form { width: min(400px, 100%); display: grid; gap: 12px; text-align: left; }
+  .sheet label { font-weight: 700; }
   #maker { max-width: 480px; margin: 0 auto; padding: 32px 20px; }
   #maker h1 { font-size: 1.6rem; margin: 0 0 4px; color: var(--moon); }
   #maker label { display: block; margin: 18px 0 4px; font-weight: 700; }
-  #maker input, #maker textarea { width: 100%; font: inherit; padding: 10px 12px; color: #fff; background: #1c2260; border: 2px solid #5a6cc0; border-radius: 0; }
+  #maker input, #maker textarea, .sheet input, .sheet textarea { width: 100%; font: inherit; padding: 10px 12px; color: #fff; background: #1c2260; border: 2px solid #5a6cc0; border-radius: 0; }
   #maker .lead, #maker .note { color: var(--mist); margin: 0; }
   #maker .row { justify-content: flex-start; margin: 10px 0; }
   .chip { background: #2c3688; color: #fff; }
   .chip:hover { background: #3d49a8; }
+  #themes { position: absolute; top: calc(max(12px, env(safe-area-inset-top)) + 46px); left: 12px; display: grid; }
+  #themes button { width: 44px; min-height: 40px; padding: 0; background: transparent; display: grid; place-items: center; }
+  #themes i { width: 24px; height: 24px; border: 2px solid var(--night); box-shadow: 0 0 0 2px #c3cff580; }
+  #themes [aria-pressed="true"] i { box-shadow: 0 0 0 3px var(--gold); }
+  #ending .row { display: grid; grid-template-columns: 1fr 1fr; }
+  #ending .row button { padding: 6px 8px; }
+  button.line { background: transparent; color: #fff; box-shadow: inset 0 0 0 2px var(--gold); }
+  button.line:hover { background: #7c2d3e; }
 </style>
 </head>
 <body>
 
 <main id="game" hidden>
-  <canvas id="c" tabindex="0" role="button" aria-label="ลูกแก้วหิมะ กด Enter เพื่อวางของทีละชิ้น แล้วกดอีกครั้งเพื่อเขย่า"></canvas>
+  <canvas id="c" tabindex="0" role="button" aria-label="ลูกแก้วหิมะ กด Enter เพื่อเปิดกล่อง วางของทีละชิ้น แล้วกดอีกครั้งเพื่อเขย่า"></canvas>
   <div id="intro"><p id="introTo"></p><p id="introHint" aria-live="polite"></p></div>
   <button id="sound" type="button" aria-label="เสียง" aria-pressed="true">
     <svg width="24" height="24" viewBox="0 0 12 12" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true">
@@ -61,22 +79,42 @@
       <path class="off" d="M7 4h1v1H7zM8 5h1v1H8zM9 6h1v1H9zM10 7h1v1h-1zM10 4h1v1h-1zM9 5h1v1H9zM8 6h1v1H8zM7 7h1v1H7z"/>
     </svg>
   </button>
+  <div id="themes" role="group" aria-label="บรรยากาศ" hidden>
+    <button type="button" data-theme="night" aria-label="กลางคืน" title="กลางคืน"><i style="background:linear-gradient(#14205c 50%,#6058aa 50%)"></i></button>
+    <button type="button" data-theme="aurora" aria-label="แสงเหนือ" title="แสงเหนือ"><i style="background:linear-gradient(#0e2e54 50%,#4fe0a0 50%)"></i></button>
+    <button type="button" data-theme="pink" aria-label="หิมะสีชมพู" title="หิมะสีชมพู"><i style="background:linear-gradient(#b05492 50%,#ffc9dd 50%)"></i></button>
+  </div>
   <section id="ending" hidden>
     <p id="endTo"></p>
     <p id="endMsg"></p>
     <p id="endFrom"></p>
     <div class="row">
-      <button id="save" type="button">บันทึกเป็นรูป</button>
+      <button id="reply" type="button">ส่งฉากกลับ</button>
+      <button id="save" class="line" type="button">บันทึกเป็นรูป</button>
       <button id="again" class="quiet" type="button">จัดฉากต่อ</button>
       <button id="make" class="quiet" type="button">ทำส่งให้คนอื่น</button>
     </div>
   </section>
-  <section id="photo" role="dialog" aria-label="รูปลูกแก้วหิมะ" hidden>
+  <section id="photo" class="sheet" role="dialog" aria-label="รูปลูกแก้วหิมะ" hidden>
     <img id="shot" alt="ลูกแก้วหิมะที่จัดไว้พร้อมข้อความ">
     <p>ถ้าปุ่มไม่ทำงาน ให้กดค้างที่รูปเพื่อบันทึก</p>
     <div class="row">
       <button id="download" type="button">บันทึกรูป</button>
       <button id="closePhoto" class="quiet" type="button">ปิด</button>
+    </div>
+  </section>
+  <section id="replyBox" class="sheet" role="dialog" aria-labelledby="replyTitle" hidden>
+    <div class="form">
+      <h2 id="replyTitle"></h2>
+      <p>คนที่เปิดลิงก์จะเห็นฉากที่คุณจัดไว้</p>
+      <label for="rMsg">ข้อความ</label>
+      <textarea id="rMsg" rows="3" maxlength="200"></textarea>
+      <label for="rLink">ลิงก์สำหรับส่ง</label>
+      <input id="rLink" readonly>
+      <div class="row">
+        <button id="rSend" type="button">คัดลอกลิงก์</button>
+        <button id="rClose" class="quiet" type="button">ปิด</button>
+      </div>
     </div>
   </section>
 </main>
@@ -111,6 +149,7 @@ const TONES = {   // กดปุ่มซ้ำเพื่อสลับข�
   friend: ["เมอร์รี่คริสต์มาสเพื่อนรัก\nปีหน้าก็ยังต้องทนกันต่อไปนะ", "สุขสันต์วันคริสต์มาส\nขอให้ได้หยุดยาวและกินอิ่มทุกมื้อ"],
   love: ["หนาวนี้มีเธออยู่ด้วยก็อุ่นแล้ว\nเมอร์รี่คริสต์มาสนะคนเก่ง", "ของขวัญที่ดีที่สุดของปีนี้คือเธอ\nรักนะ"],
 };
+const DEFAULT_REPLY = "จัดลูกแก้วให้แล้วนะ\nชอบไหม";
 const NEED_ITEMS = 3;     // ต้องวางของกี่ชิ้นก่อน เขย่าแล้วถึงจะเห็นตอนจบ
 const NEED_SHAKE = 170;   // ต้องเขย่ามากแค่ไหน
 // ---------------------------------------
@@ -119,6 +158,12 @@ const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.hash.slice(1));
 const read = (key, max) => (params.get(key) || "").trim().slice(0, max);
 addEventListener("hashchange", () => location.reload());
+async function copyFrom(input, button) {
+  let ok = true;
+  try { await navigator.clipboard.writeText(input.value); }
+  catch { input.select(); ok = document.execCommand("copy"); }
+  button.textContent = ok ? "คัดลอกแล้ว" : "กดค้างที่ลิงก์เพื่อคัดลอก";
+}
 
 if (params.has("make")) startMaker(); else startGame();
 
@@ -143,12 +188,7 @@ function startMaker() {
     build();
   };
   build();
-  $("copy").onclick = async () => {
-    let ok = true;
-    try { await navigator.clipboard.writeText($("fLink").value); }
-    catch { $("fLink").select(); ok = document.execCommand("copy"); }
-    $("copy").textContent = ok ? "คัดลอกแล้ว" : "กดค้างที่ลิงก์เพื่อคัดลอก";
-  };
+  $("copy").onclick = () => copyFrom($("fLink"), $("copy"));
   $("preview").onclick = () => window.open($("fLink").value, "_blank");
 }
 
@@ -162,6 +202,20 @@ function startGame() {
   $("endMsg").textContent = msg;
   $("endFrom").textContent = from ? "จาก " + from : "";
   $("endFrom").hidden = !from;
+
+  // --- บรรยากาศ (คนเล่นเลือกได้จากปุ่มสีมุมซ้ายบน) ---
+  const THEMES = {
+    night: { sky: [[14,16,58],[20,28,92],[28,44,128],[44,68,164],[96,88,170]], halo: [92,122,206], star: "#beceFA",
+      hills: ["#2a3480", "#3d4c9e"], pine: "#1d2766", land: [[214,226,250],[186,204,240],[150,172,224],[112,134,200]], shade: "#8ba3dc", flake: "#ffffff",
+      inner: [[[20,24,78],[32,48,122],[62,88,168],[110,130,200]], [[58,44,120],[128,80,158],[226,130,150],[255,196,140]]], innerHill: "#8ea6dc" },
+    aurora: { sky: [[8,12,40],[10,26,62],[14,46,84],[22,76,100],[44,112,118]], halo: [70,130,150], star: "#c8f4ea",
+      hills: ["#143c5c", "#1f5670"], pine: "#0f2f4a", land: [[212,240,244],[176,218,228],[132,184,206],[92,142,178]], shade: "#7fb0c6", flake: "#ffffff",
+      inner: [[[10,18,54],[14,48,84],[28,98,108],[84,170,150]], [[26,34,92],[34,112,124],[110,206,150],[240,236,160]]], innerHill: "#7fc0b8" },
+    pink: { sky: [[52,24,78],[104,44,114],[168,80,146],[228,132,170],[255,190,190]], halo: [226,140,180], star: "#ffe3ee",
+      hills: ["#8a4590", "#ac5fa2"], pine: "#6c3078", land: [[255,240,246],[252,216,232],[238,184,212],[208,146,192]], shade: "#d9a0c6", flake: "#ffd6e6",
+      inner: [[[64,30,94],[122,56,130],[200,106,160],[246,172,196]], [[92,42,124],[190,82,152],[255,150,164],[255,216,172]]], innerHill: "#e0a0c8" },
+  };
+  let themeName = Object.keys(THEMES).includes(read("th", 10)) ? read("th", 10) : "night", T = THEMES[themeName];
 
   const R = 64;              // รัศมีลูกแก้ว
   const BASE_TOP = 50, BASE_BOTTOM = R + 18;
@@ -274,6 +328,24 @@ function startGame() {
   ];
   const SLEIGH_PAL = { r: "#d63a4c", w: "#fff", s: "#f4c39a", e: "#1c1226", k: "#f4a08a", y: "#ffd45c", g: "#a8741f" };
 
+  const CAT = [
+    "o...o..........", "oo.oo..........", "ooooo..........", "oeoeo..........", "owpwo..........", "wwwww..........",
+    ".rryr.oooo.....", ".oooooddodoo...", ".wooooooooooo..", ".wwoooooodooo..", ".wwoooooooooo..", ".ww.oo..oo.oo..",
+  ];
+  const CAT_PAL = { o: "#f0a04a", d: "#cf7a2c", w: "#fff4e2", e: "#1c1226", p: "#ff7a98", r: "#3f7fdc", y: "#ffd45c" };
+  const PENGUIN = [
+    "...kkkkk...", "..kkkkkkk..", ".kkwkkkwkk.", ".kwewkwewk.", ".kwwyyywwk.", "..kwwywwk..", ".ttttttttt.", ".kttttttTk.",
+    ".kwwwwwtTk.", ".kwwwwwtTk.", ".kwwwwwwwk.", ".kwwwwwwwk.", ".kwwwwwwwk.", "..kwwwwwk..", "..yyy.yyy..",
+  ];
+  const PENGUIN_PAL = { k: "#2b3160", w: "#f6f9ff", e: "#1c1226", y: "#ff9a3c", t: "#e0455a", T: "#b5304a" };
+  const PERSON = [
+    "...pp...", ".rrrrrr.", "rrrrrrrr", "wwwwwwww", "hssssssh", "hsessesh", "hbssssbh", "h.ssss.h",
+    ".cccccc.", ".jjjjjj.", "jjjjjjjj", "jjjjjjjj", ".jjjjjj.", ".jjjjjj.", "..nnnn..", "..n..n..", ".kk..kk.",
+  ];
+  const PERSON_A = { p: "#fff", r: "#2f9e5c", w: "#f6f9ff", h: "#3b2420", s: "#f7cda6", e: "#1c1226", b: "#ff9aa8", c: "#ffd45c", j: "#3a62c4", n: "#23264e", k: "#5e3626" };
+  const PERSON_B = { ...PERSON_A, r: "#e0455a", h: "#7a4c2c", c: "#fff4e2", j: "#e77aa4", n: "#6c3078" };
+
+  // เพิ่มของใหม่ให้ต่อท้ายเสมอ เพราะลิงก์ฉากจำของตามลำดับ
   const KINDS = {
     house: { w: 35, h: 35, name: "บ้าน", spot: [-17, 37], draw(c, x, y, o) {
       const lit = o.on ? "#ffdc72" : "#2b2f60";
@@ -315,7 +387,7 @@ function startGame() {
       px(c, x, y - 37, s, 1, 7); px(c, x - 3, y - 35, s, 7, 1); px(c, x - 1, y - 36, s, 3, 4); px(c, x - 2, y - 32, s); px(c, x + 2, y - 32, s);
       if (o.on) glow(c, x, y - 34, 11, [255, 220, 110], .5);
     } },
-    snowman: { w: 23, h: 28, name: "ตุ๊กตาหิมะ", spot: [3, 45], draw(c, x, y, o) {
+    snowman: { w: 23, h: 28, name: "ตุ๊กตาหิมะ", spot: [6, 40], draw(c, x, y, o) {
       const wave = o.t < 110, up = wave ? Math.sin(o.t * .28) * 2 : 0, tip = wave ? Math.round(2 * Math.abs(Math.sin(o.t * .1))) : 0;
       const arm = (d, lift, sw) => { for (let i = 0; i < 6; i++) px(c, x + d * (6 + i) + (i > 2 ? sw : 0), y - 11 - lift * i, "#6b4430"); px(c, x + d * 10 + sw, y - 12 - lift * 5, "#6b4430", 1, 2); };
       arm(-1, .4, 0); arm(1, wave ? 1.2 : .4, Math.round(up));
@@ -328,12 +400,12 @@ function startGame() {
       px(c, x - 4, y - 16, "#ffb3c4"); px(c, x + 4, y - 16, "#ffb3c4");
       px(c, x - 6, y - 22 - tip, "#2b2038", 13, 1); px(c, x - 4, y - 28 - tip, "#2b2038", 9, 6); px(c, x - 4, y - 24 - tip, "#d63a4c", 9, 1);
     } },
-    deer: { w: 20, h: 20, name: "กวาง", spot: [-31, 44], draw(c, x, y, o, f) {
+    deer: { w: 20, h: 20, small: true, name: "กวาง", spot: [-31, 44], draw(c, x, y, o, f) {
       const flip = o.flip;
       bitmap(c, DEER, x - 10, y - 20, o.on ? { ...DEER_PAL, n: "#ff3b4e" } : DEER_PAL, flip);
       if (o.on) { const nx = x + (flip ? 9 : -10); px(c, nx + (flip ? 0 : -1), y - 15, "#ff3b4e", 2, 2); glow(c, nx, y - 14, 8, [255, 60, 70], .5 + .2 * Math.sin(f * .1)); }
     } },
-    gift: { w: 15, h: 15, name: "ของขวัญ", spot: [18, 47], draw(c, x, y, o) {
+    gift: { w: 15, h: 15, small: true, name: "ของขวัญ", spot: [18, 47], draw(c, x, y, o) {
       const open = o.on, pop = open ? Math.min(9, Math.round(o.t * .7)) : 0;
       if (open) bitmap(c, TEDDY, x - 4, y - 8 - pop + (pop === 9 ? Math.round(Math.sin(o.t * .12)) : 0), { b: "#b87843", e: "#1c1226", w: "#f3e2c8", k: "#1c1226", r: "#5ce08a" });
       px(c, x - 6, y - 9, "#2456a8", 13, 9); px(c, x - 6, y - 9, "#3f7fdc", 9, 9); px(c, x - 1, y - 9, "#ffd45c", 3, 9);
@@ -353,6 +425,21 @@ function startGame() {
       px(c, x - 2, y - 22, "#2f9e5c", 5, 2); px(c, x, y - 22, "#ffd45c", 1, 2);
       if (o.on) { glow(c, x, y - 27, 19, [255, 200, 90], .5); }
     } },
+    cat: { w: 17, h: 14, small: true, name: "แมว", spot: [-19, 47], draw(c, x, y, o, f) {
+      const busy = o.t < 120, sw = Math.round(Math.sin(busy ? o.t * .3 : f * .04) * (busy ? 2 : 1));
+      bitmap(c, CAT, x - 8, y - 12, busy && o.t % 40 < 8 ? { ...CAT_PAL, e: "#cf7a2c" } : CAT_PAL);
+      px(c, x + 4, y - 6, "#f0a04a", 2, 2); px(c, x + 5, y - 8, "#f0a04a", 2, 2); px(c, x + 5 + Math.round(sw / 2), y - 10, "#f0a04a", 2, 2); px(c, x + 5 + sw, y - 12, "#cf7a2c", 2, 2);
+    } },
+    penguin: { w: 15, h: 15, small: true, name: "เพนกวิน", spot: [28, 45], draw(c, x, y, o) {
+      const busy = o.t < 130, dx = busy ? Math.round(Math.sin(o.t * .16) * 3) : 0, up = busy && Math.floor(o.t / 7) % 2;
+      bitmap(c, PENGUIN, x - 5 + dx, y - 15, PENGUIN_PAL);
+      for (const d of [-1, 1]) for (let i = 0; i < 4; i++) px(c, x + dx + d * (5 + (up ? i * .7 : i * .3)), y - 8 + (up ? -i : i), "#2b3160", 1, 2);
+    } },
+    couple: { w: 21, h: 18, name: "คู่รัก", spot: [-3, 47], draw(c, x, y, o) {
+      const lean = o.t < 140 ? 1 : 0, hop = o.t < 60 ? Math.round(Math.abs(Math.sin(o.t * .16)) * 2) : 0;
+      bitmap(c, PERSON, x - 10 + lean, y - 17 - hop, PERSON_A); bitmap(c, PERSON, x + 2 - lean, y - 17 - hop, PERSON_B);
+      px(c, x - 2, y - 6 - hop, "#f7cda6", 4, 2);
+    } },
   };
 
   // --- สถานะ ---
@@ -362,49 +449,57 @@ function startGame() {
   for (const s of flakes) { s.floor = rand(FLOOR_MIN - 2, 49); s.x = rand(-1, 1) * Math.sqrt((R - 4) ** 2 - s.floor ** 2); s.y = s.floor; }
   const globe = { x: 0, y: 0, vx: 0, vy: 0, tx: 0, ty: 0 };
   let sparks = [], air = [];         // ละอองในลูกแก้ว / นอกลูกแก้ว
-  let state = "play", stateT = 0, light = 0, cam = 0, energy = 0, frame = 0, tapped = false;
+  let state = "box", boxT = -1, pull = [0, 0], fromFriend = false, stateT = 0, light = 0, cam = 0, energy = 0, frame = 0, tapped = false;
   let drag = null, autoShake = 0, moonTaps = 0, moonPulse = 0, santa = null;
 
   // --- จัดวางบนจอ ---
   function layout(w, h, introH) {
     W = w; H = h;
     GX = Math.floor(W / 2);
-    const used = introH + R * 2 + 18 + 48 + 8, free = Math.max(0, H - used);
+    const width = list => list.reduce((n, o) => n + KINDS[o.kind].w, 0);
+    const twoRows = width(items) + (items.length + 1) * 5 > W, extra = twoRows ? 24 : 0;
+    const used = introH + R * 2 + 18 + 48 + extra + 8, free = Math.max(0, H - used);
     const top = Math.min(introH, Math.max(4, H - (used - introH)));
     GY = Math.floor(top + R + 2 + free * .35);
     GY_END = Math.min(GY, R + 14);
-    TY = Math.min(H - 8, GY + BASE_BOTTOM + 44 + Math.floor(free * .25));
+    TY = Math.min(H - 8 - extra, GY + BASE_BOTTOM + 44 + Math.floor(free * .25));
     MX = Math.min(GX + 96, W - 16); MY = 20;
     // แถวของที่ยังไม่ได้หยิบ
-    const total = items.reduce((n, o) => n + KINDS[o.kind].w, 0), gap = Math.min(16, (W - total) / (items.length + 1));
-    let x = (W - total - gap * (items.length - 1)) / 2;
-    for (const o of items) { const kw = KINDS[o.kind].w; o.hx = Math.round(x + kw / 2); o.hy = TY; x += kw + gap; }
+    const row = (list, y, most) => {
+      const total = width(list), gap = Math.min(most, (W - total) / (list.length + 1));
+      let x = (W - total - gap * (list.length - 1)) / 2;
+      for (const o of list) { const kw = KINDS[o.kind].w; o.hx = Math.round(x + kw / 2); o.hy = y; x += kw + gap; }
+    };
+    if (twoRows) { row(items.filter(o => !KINDS[o.kind].small), TY, 16); row(items.filter(o => KINDS[o.kind].small), TY + 24, 20); }
+    else row(items, TY, 14);
     paintSky(); paintLand();
     const rnd = seeded(11);
     twinkles = Array.from({ length: Math.ceil(W * H / 2600) }, () => [Math.floor(rnd() * W), Math.floor(rnd() * GY), rnd() * 6]);
   }
   function resize() {
     const dpr = window.devicePixelRatio || 1, vw = innerWidth * dpr, vh = innerHeight * dpr;
-    const s = Math.max(1, Math.floor(Math.min(vw / 160, vh / 270)));
+    const s = Math.max(1, Math.floor(Math.min(vw / 160, vh / 280)));
     cs = s / dpr;
     canvas.width = Math.ceil(vw / s); canvas.height = Math.ceil(vh / s);
     canvas.style.width = canvas.width * cs + "px";   // 1 พิกเซลเกม = จำนวนเต็มของพิกเซลจอ
     canvas.style.height = canvas.height * cs + "px";
-    layout(canvas.width, canvas.height, Math.ceil((to ? 100 : 72) / cs));
+    const lineOf = id => parseFloat(getComputedStyle($(id)).fontSize) * 1.4;   // เผื่อที่ให้คำอธิบาย 2 บรรทัด
+    layout(canvas.width, canvas.height, Math.ceil((20 + lineOf("introHint") * 2 + (to ? lineOf("introTo") : 0)) / cs));
+    $("intro").style.maxWidth = Math.floor((MX - GX - 14) * 2 * cs) + "px";   // ไม่ให้ทับพระจันทร์
     const top = (GY_END + BASE_BOTTOM + 3) * cs;
     $("ending").style.top = top + "px";
     $("ending").style.maxHeight = Math.max(120, innerHeight - top - 12) + "px";
   }
   function paintSky() {
     sky.width = W; sky.height = H;
-    const rnd = seeded(7), cols = [[14,16,58],[20,28,92],[28,44,128],[44,68,164],[96,88,170]];
+    const rnd = seeded(7), cols = T.sky;
     dither(sctx, W, H, (x, y, t) => {
       const r = Math.hypot(x - MX, y - MY);
-      return r < 24 && (1 - (r - 9) / 15) * .7 > t ? [92, 122, 206] : ramp(cols, y / (GY + 60), t);
+      return r < 24 && (1 - (r - 9) / 15) * .7 > t ? T.halo : ramp(cols, y / (GY + 60), t);
     });
     for (let i = 0; i < W * H / 620; i++) {
       const x = rnd() * W, y = rnd() * (GY + 20);
-      if (Math.hypot(x - MX, y - MY) > 12) px(sctx, x, y, "#beceFA");
+      if (Math.hypot(x - MX, y - MY) > 12) px(sctx, x, y, T.star);
     }
     disc(sctx, MX, MY, 9, "#faf3c8");
     disc(sctx, MX - 4, MY - 3, 2, "#e4d8a4"); disc(sctx, MX + 3, MY + 3, 2, "#e4d8a4"); disc(sctx, MX + 2, MY - 5, 1, "#e4d8a4");
@@ -413,15 +508,15 @@ function startGame() {
     land.width = W; land.height = H + 120;
     const rnd = seeded(23), g = GY + BASE_BOTTOM - 14;
     for (let x = 0; x < W; x++) {
-      px(lctx, x, Math.floor(g - 24 + 9 * Math.sin(x * .045 + 1) + 3 * Math.sin(x * .13)), "#2a3480", 1, land.height);
-      px(lctx, x, Math.floor(g - 10 + 6 * Math.sin(x * .06 + 4)), "#3d4c9e", 1, land.height);
+      px(lctx, x, Math.floor(g - 24 + 9 * Math.sin(x * .045 + 1) + 3 * Math.sin(x * .13)), T.hills[0], 1, land.height);
+      px(lctx, x, Math.floor(g - 10 + 6 * Math.sin(x * .06 + 4)), T.hills[1], 1, land.height);
     }
     for (let i = 0; i < W / 9; i++) {   // ป่าสนไกลๆ
       const x = Math.floor(rnd() * W), h = 9 + Math.floor(rnd() * 9), y = Math.floor(g + 2 + rnd() * 3);
-      for (let j = 0; j < h; j++) { const w = Math.floor(j / h * 4 + (j % 4) * .4); px(lctx, x - w, y - h + j, "#1d2766", w * 2 + 1); }
+      for (let j = 0; j < h; j++) { const w = Math.floor(j / h * 4 + (j % 4) * .4); px(lctx, x - w, y - h + j, T.pine, w * 2 + 1); }
       px(lctx, x, y - h, "#c3d4f2", 1, 2);
     }
-    const snow = [[214,226,250],[186,204,240],[150,172,224],[112,134,200]];
+    const snow = T.land;
     const [k, kc] = layer(W, land.height);
     dither(kc, W, land.height, (x, y, t) => {
       const top = g + 2 * Math.sin(x * .05) + 1;
@@ -432,15 +527,16 @@ function startGame() {
   }
 
   // ฉากหลังในลูกแก้ว: กลางคืน กับตอนไฟสว่าง
-  const inner = [[[20,24,78],[32,48,122],[62,88,168],[110,130,200]], [[58,44,120],[128,80,158],[226,130,150],[255,196,140]]].map(cols => {
+  const paintInner = () => T.inner.map(cols => {
     const [k, c] = layer(R * 2 + 1, R * 2 + 1);
     dither(c, R * 2 + 1, R * 2 + 1, (x, y, t) => ramp(cols, y / (R + 34), t));
     for (let x = 0; x <= R * 2; x++) {
       const top = R + 26 + 4 * Math.sin(x * .07 + 1);
-      px(c, x, top, "#8ea6dc", 1, R);
+      px(c, x, top, T.innerHill, 1, R);
     }
     return k;
   });
+  let inner = paintInner();
   const [ground, gctx] = layer(R * 2 + 1, R * 2 + 1);
   dither(gctx, R * 2 + 1, R * 2 + 1, (x, y, t) => {
     const top = R + 30 + ((x - R) ** 2) / 700 + Math.sin(x * .2) * .6;
@@ -459,6 +555,26 @@ function startGame() {
     return (r - R + 9) / 9 * .5 > t ? [150, 180, 236] : null;
   });
 
+  // ม่านแสงเหนือ วาดใหม่ทุก 6 เฟรมพอ
+  const [veil, vctx] = layer();
+  let veilAt = -99;
+  function drawAurora(c) {
+    if (veil.width !== W || veil.height !== H || frame - veilAt >= 6) {
+      veil.width = W; veil.height = H; veilAt = frame;
+      const f = calm ? 0 : frame * .006;
+      for (const [base, rgb, k, len] of [[.12, "150,110,255", 2.1, 46], [.2, "70,240,170", 0, 58], [.34, "60,210,200", 4.2, 40]])
+        for (let x = 0; x < W; x += 2) {
+          const y = GY * base + 14 * Math.sin(x * .021 + f + k) + 7 * Math.sin(x * .053 - f * 1.7 + k);
+          const a = .16 + .13 * Math.sin(x * .09 + f * 3 + k) + .1 * Math.sin(x * .031 - f * 2);
+          if (a > .02) for (let j = 0; j < 6; j++) {
+            vctx.fillStyle = "rgba(" + rgb + "," + (a * (j + 1) / 6).toFixed(3) + ")";
+            vctx.fillRect(x, Math.round(y + j * len / 6), 2, Math.ceil(len / 6));
+          }
+        }
+    }
+    c.drawImage(veil, 0, 0);
+  }
+
   // --- วาด ---
   function drawItem(c, o, x, y) { KINDS[o.kind].draw(c, Math.round(x), Math.round(y), o, frame); }
   function shadow(c, x, y, w, col) { px(c, x - w / 2, y - 1, col, Math.round(w), 2); px(c, x - w / 2 + 2, y + 1, col, Math.round(w) - 4, 1); }
@@ -470,7 +586,7 @@ function startGame() {
     if (light > 0) { i.globalAlpha = Math.round(light * 12) / 12; i.drawImage(inner[1], 0, 0); i.globalAlpha = 1; }
     i.drawImage(ground, 0, 0);
     const back = flakes.filter((s, n) => n % 2), front = flakes.filter((s, n) => n % 2 === 0);
-    const snow = list => { for (const s of list) if (!s.rest) px(i, R + s.x, R + s.y, "#fff", s.big ? 2 : 1, s.big ? 2 : 1); };
+    const snow = list => { for (const s of list) if (!s.rest) px(i, R + s.x, R + s.y, T.flake, s.big ? 2 : 1, s.big ? 2 : 1); };
     snow(back);
     for (const o of placed().filter(o => !(drag && drag.item === o && drag.moved)).sort((a, b) => a.y - b.y)) {
       shadow(i, R + o.x, R + o.y, KINDS[o.kind].w * .8, "#a9bfe8");
@@ -481,7 +597,7 @@ function startGame() {
     if (light > 0) glow(i, R, R + 20, 60, [90, 60, 30], light * .5);
     i.globalCompositeOperation = "destination-in"; i.drawImage(mask, 0, 0);
 
-    shadow(c, gx, gy + BASE_BOTTOM + 1, 112, "#8ba3dc");
+    shadow(c, gx, gy + BASE_BOTTOM + 1, 112, T.shade);
     c.drawImage(inside, gx - R, gy - R);
     c.drawImage(glass, gx - R - 1, gy - R - 1);
     if (drag && drag.item && drag.moved && overGlobe(drag.x, drag.y)) for (let a = 0; a < 48; a++)
@@ -503,19 +619,76 @@ function startGame() {
     bitmap(c, HEART, gx - 2, gy + BASE_TOP + 14, "#7c2d3e");
   }
 
+  // กล่องของขวัญ: boxT = -1 คือยังไม่เปิด
+  const BOX_H = 78;
+  function drawBox(c) {
+    const t = Math.max(0, boxT), y1 = GY + BASE_BOTTOM, idle = boxT < 0 && !drag && !calm && frame % 170 < 26;
+    const x = GX + (idle ? Math.round(Math.sin(frame * 1.1) * 1.5) : 0), h = Math.round(BOX_H * (1 - clamp((t - 6) / 20, 0, 1))), y0 = y1 - h;
+    if (h > 0) {
+      shadow(c, x, y1 + 1, 112, T.shade);
+      px(c, x - 51, y0, "#4a1024", 103, h); px(c, x - 50, y0, "#c8344c", 101, h - 1);
+      px(c, x - 50, y0, "#dd5266", 8, h - 1); px(c, x + 38, y0, "#a02440", 13, h - 1);
+      for (let j = 8; j < h - 4; j += 12) for (let i = -42; i < 46; i += 14) px(c, x + i + (j % 24 === 8 ? 0 : 7), y0 + j, "#f0909c", 2, 2);
+      px(c, x - 8, y0, "#f2c14e", 17, h - 1); px(c, x + 5, y0, "#c98f22", 4, h - 1);
+      px(c, x - 51, y0, "#7c1830", 103, Math.min(3, h));
+      if (h > 50) { px(c, x + 17, y0 + 16, "#fff4e2", 21, 15); px(c, x + 14, y0 + 21, "#fff4e2", 3, 5); bitmap(c, HEART, x + 25, y0 + 21, "#d63a4c"); }
+    }
+    const lx = x + t * 2.2, ly = y1 - BOX_H - 15 - t * 5 + t * t * .11;   // ฝากระเด็น
+    if (boxT < 0 || t < 70) {
+      px(c, lx - 56, ly, "#4a1024", 113, 16); px(c, lx - 55, ly + 1, "#dd5266", 111, 14); px(c, lx - 55, ly + 11, "#a02440", 111, 4);
+      px(c, lx - 8, ly + 1, "#f2c14e", 17, 14); px(c, lx + 5, ly + 1, "#c98f22", 4, 14);
+      for (let i = -55; i < 56; i++) px(c, lx + i, ly - 2, "#f6f9ff", 1, 3 + Math.round(1.4 + 1.4 * Math.sin(i * .37)));
+      px(c, lx - 8, ly - 2, "#f2c14e", 17, 6);
+    }
+    const bx = x + pull[0] - t * 2, by = y1 - BOX_H - 19 + pull[1] - t * 4.5 + t * t * .1;   // โบว์
+    if (boxT < 0) for (let k = 0; k < 14; k++) px(c, x + pull[0] * k / 14 - 2, y1 - BOX_H - 17 + pull[1] * k / 14, "#c98f22", 5, 4);
+    if (boxT < 0 || t < 70) {
+      for (const d of [-1, 1]) {
+        for (let k = 0; k < 13; k++) px(c, bx + d * (3 + k) - 2, by + k * .6, k % 5 ? "#f2c14e" : "#c98f22", 5, 3);
+        for (let k = 0; k < 23; k++) {   // ห่วงโบว์ บานออกแล้วมนที่ปลาย
+          const w = Math.round(k < 17 ? 3 + k * .45 : 10.6 - (k - 17) ** 2 * .28), y = by - 5 - Math.round(k * .25), X = bx + d * (3 + k);
+          px(c, X, y - w - 1, "#a8741f", 1, w * 2 + 3); px(c, X, y - w, "#f2c14e", 1, w * 2 + 1);
+          if (k < 16) px(c, X, y - w + 1, "#ffd97a", 1, 2);
+          if (k > 6 && k < 17) { const i = Math.round((k - 6) * .42); px(c, X, y - i, "#c98f22", 1, i * 2 + 1); }
+          if (k === 22) px(c, X + d, y - w + 1, "#a8741f", 1, w * 2 - 1);
+        }
+      }
+      disc(c, bx, by - 4, 5, "#a8741f"); disc(c, bx, by - 4, 4, "#ffd97a");
+    }
+  }
+  const popScale = () => boxT < 14 ? 0 : 1 - Math.pow(2, -9 * (boxT - 14) / 40) * Math.cos((boxT - 14) / 40 * 11);
+  const [popCanvas, pctx] = layer(170, 170);
+  function drawPopping(c) {   // ลูกแก้วเด้งออกจากกล่อง
+    const k = popScale();
+    if (k <= 0) return;
+    pctx.clearRect(0, 0, 170, 170); drawGlobe(pctx, 85, 78);
+    c.save(); c.imageSmoothingEnabled = false;
+    const w = Math.round(170 * k), foot = 78 + BASE_BOTTOM;
+    c.drawImage(popCanvas, GX - Math.round(w / 2), Math.round(GY + BASE_BOTTOM - foot * k), w, w); c.restore();
+  }
+  function openBox() {
+    if (boxT >= 0) return;
+    boxT = 0; hint();
+    beep([[392, 0, .07], [523, .07, .07], [659, .14, .07], [784, .21, .07], [1047, .28, .3]]);
+    for (let n = 0; n < 46; n++) air.push({ x: GX + rand(-40, 40), y: GY + 4, vx: rand(-1.6, 1.6), vy: rand(-3.4, -.8), g: .06, life: rand(60, 130), col: pick(BULBS), s: 1 + (n % 3 === 0) });
+    for (const s of flakes) { s.rest = false; s.x = rand(-34, 34); s.y = rand(-46, 20); s.vx = rand(-1, 1); s.vy = rand(-1, .5); }
+  }
+
   function draw(c) {
     const ease = cam * cam * (3 - 2 * cam), shift = Math.round((GY - GY_END) * ease);
     c.drawImage(sky, 0, 0);
+    if (themeName === "aurora") drawAurora(c);
     for (const [x, y, ph] of twinkles) if (Math.sin(frame * .04 + ph) > .4) px(c, x, y, "#fff");
     if (moonPulse > 0) glow(c, MX, MY, 24, [200, 180, 90], moonPulse / 30);
     c.drawImage(land, 0, -shift);
-    if (cam < .5) for (const o of items) {
-      if (o.in) continue;
+    if (cam < .5) for (const o of [...items].sort((a, b) => a.hy - b.hy)) {
+      if (o.in || o.hide) continue;
       const held = drag && drag.item === o && drag.moved;
-      shadow(c, o.hx, o.hy - shift, KINDS[o.kind].w * .8, "#8ba3dc");
+      shadow(c, o.hx, o.hy - shift, KINDS[o.kind].w * .8, T.shade);
       if (!held) drawItem(c, o, o.hx + (o.bx || 0), o.hy + (o.by || 0) - shift);
     }
-    drawGlobe(c, GX + Math.round(globe.x), GY - shift + Math.round(globe.y));
+    if (state === "box") { if (boxT >= 0) drawPopping(c); drawBox(c); }
+    else drawGlobe(c, GX + Math.round(globe.x), GY - shift + Math.round(globe.y));
     if (santa) {
       const y = santa.y + Math.sin(frame * .05) * 4, x = santa.x;
       c.fillStyle = "#a8741f"; c.fillRect(Math.round(x + 16), Math.round(y + 9), 52, 1);
@@ -543,32 +716,63 @@ function startGame() {
       if (o.count % 5 === 0) burst(o.x, o.y - 10, 16, BULBS);
     }
     if (o.kind === "gift") { o.on = !o.on; if (o.on) { burst(o.x, o.y - 10, 20, BULBS); beep([[523, 0, .06], [659, .06, .06], [784, .12, .06], [1047, .18, .2]]); } else beep([[262, 0, .08]]); }
+    if (o.kind === "cat") { beep([[620, 0, .08], [880, .07, .1], [700, .16, .16]], "triangle", .12); burst(o.x - 4, o.y - 14, 1, ["#ff7a98"], true); }
+    if (o.kind === "penguin") beep([[494, 0, .06], [587, .12, .06], [494, .24, .06], [740, .36, .12]]);
+    if (o.kind === "couple") { beep([[523, 0, .1], [659, .1, .1], [784, .2, .1], [1047, .3, .25]], "triangle", .12); burst(o.x, o.y - 20, 4, ["#ff7a98", "#ffb3c4"], true); }
     if (o.kind === "lamp") { o.on = !o.on; beep([[o.on ? 880 : 440, 0, .1]], "triangle", .12); }
     if (o.kind !== "deer") o.vz = .9;
     hint();
   }
-  function settle(o, x, y) {   // วางลงพื้นหิมะ ไม่ให้ล้นขอบแก้ว
-    const from = y;
+  function place(o, x, y) {   // วางลงพื้นหิมะ ไม่ให้ล้นขอบแก้ว
     o.y = clamp(y, FLOOR_MIN, FLOOR_MAX);
     const lim = Math.max(0, Math.sqrt((R - 3) ** 2 - o.y ** 2) - KINDS[o.kind].w * .38);
-    o.x = clamp(x, -lim, lim);
-    o.z = Math.max(0, o.y - from); o.vz = 0; o.in = true;
+    o.x = clamp(x, -lim, lim); o.in = true;
+  }
+  // ฉากในลิงก์: ชิ้นละ 6 ตัว = ชนิด, x, y, เปิดไฟ/หันซ้ายขวา
+  const b36 = (n, len) => Math.round(n).toString(36).padStart(len, "0");
+  const packScene = () => placed().map(o => b36(items.indexOf(o), 1) + b36(o.x + R, 2) + b36(o.y, 2) + ((o.on ? 1 : 0) + (o.flip ? 2 : 0))).join("");
+  function loadScene(code) {
+    if (!/^([0-9a-z]{5}[0-3])+$/.test(code)) return false;
+    for (const [, k, x, y, f] of code.matchAll(/(.)(..)(..)(.)/g)) {
+      const o = items[parseInt(k, 36)];
+      if (!o) continue;
+      place(o, parseInt(x, 36) - R, parseInt(y, 36)); o.on = !!(f & 1); o.flip = !!(f & 2);
+    }
+    return placed().length > 0;
+  }
+  function settle(o, x, y) {
+    place(o, x, y);
+    o.z = Math.max(0, o.y - y); o.vz = 0;
     burst(o.x, o.y, 6, ["#fff", "#c3d4f2"]);
     beep([[440, 0, .05], [587, .05, .08]]);
     hint();
   }
+  const themeButtons = document.querySelectorAll("[data-theme]");
+  const [old, octx] = layer();   // ภาพก่อนเปลี่ยน ใช้ค่อยๆ จางเข้าบรรยากาศใหม่
+  let fade = 0;
+  const showTheme = () => { for (const b of themeButtons) b.setAttribute("aria-pressed", String(b.dataset.theme === themeName)); };
+  showTheme();
+  for (const b of themeButtons) b.onclick = () => {
+    if (b.dataset.theme === themeName) return;
+    old.width = W; old.height = H; octx.drawImage(canvas, 0, 0); fade = calm ? 0 : 1;
+    themeName = b.dataset.theme; T = THEMES[themeName];
+    inner = paintInner(); veilAt = -99; paintSky(); paintLand(); showTheme();
+    wake(); beep([[587, 0, .1], [784, .08, .1], [988, .16, .18]], "triangle", .1);
+  };
   function hint(extra) {
     const n = placed().length;
-    $("introHint").textContent = extra ||
-      (n === 0 ? "ลากของเข้าไปจัดในลูกแก้ว" :
+    $("introHint").textContent = (extra ||
+      (state === "box" ? (boxT < 0 ? "มีของขวัญมาให้\nดึงโบว์เลย" : "") :
+       fromFriend ? "ฉากนี้จัดมาให้คุณ\nลองเขย่าดูสิ" :
+       n === 0 ? "ลากของเข้าไปจัดในลูกแก้ว" :
        !tapped ? "ลองแตะของในลูกแก้วดูสิ" :
-       n < NEED_ITEMS ? "ใส่ของเพิ่มอีกหน่อย" : "จัดเสร็จแล้ว ลากลูกแก้วไปมาเขย่าเลย");
+       n < NEED_ITEMS ? "ใส่ของเพิ่มอีกหน่อย" : "จัดเสร็จแล้ว\nลากลูกแก้วเขย่าเลย")).replace("ลูกแก้ว", "ลูก\u2060แก้ว");   // \u2060 = ห้ามตัดบรรทัดกลางคำ
   }
   function released() {   // ปล่อยมือหลังเขย่า
     if (state !== "play") { energy = 0; return; }
-    if (placed().length < NEED_ITEMS) { if (energy > 40) hint("ใส่ของให้ครบ " + NEED_ITEMS + " ชิ้นก่อน แล้วเขย่าอีกที"); energy = 0; return; }
+    if (placed().length < NEED_ITEMS) { if (energy > 40) hint("ใส่ของให้ครบ " + NEED_ITEMS + " ชิ้นก่อน\nแล้วเขย่าอีกที"); energy = 0; return; }
     if (energy < NEED_SHAKE) { if (energy > 20) hint("เขย่าแรงกว่านี้อีก"); return; }
-    state = "settle"; stateT = 0; energy = 0;
+    state = "settle"; stateT = 0; energy = 0; fromFriend = false;
     $("intro").hidden = true;
     jingle();
   }
@@ -589,15 +793,24 @@ function startGame() {
   // --- เวลาเดิน (60 ครั้งต่อวินาที) ---
   function update() {
     frame++; stateT++;
+    if (state === "box") {
+      if (boxT < 0) { if (!(drag && drag.bow)) pull = pull.map(v => Math.abs(v) < .5 ? 0 : v * .7); }
+      else {
+        boxT++;
+        items.forEach((o, n) => { if (o.hide && boxT > 18 + n * 4) { o.hide = false; if (!o.in) { o.bx = GX - o.hx; o.by = GY + 30 - o.hy; } } });
+        if (boxT >= 74) { state = "play"; stateT = 0; for (const o of items) o.hide = false; $("themes").hidden = false; hint(); }
+      }
+    }
     if (moonPulse) moonPulse--;
+    if (fade > 0) fade = Math.max(0, fade - .04);
     for (const o of items) {
       o.t++;
       if (o.z > 0 || o.vz > 0) {
         o.z += o.vz; o.vz -= .13;
         if (o.z <= 0) { o.z = 0; o.vz = o.vz < -1.4 ? -o.vz * .3 : 0; }
       }
-      if (o.bx || o.by) { o.bx *= .8; o.by *= .8; if (Math.abs(o.bx) + Math.abs(o.by) < 1) o.bx = o.by = 0; }
-      if (o.in && o.kind === "house" && o.on && frame % 45 === 0) sparks.push({ x: o.x + 8, y: o.y - 39, vx: .08, vy: -.22, g: 0, life: 90, col: state === "play" ? "#dfe8fb" : "#ff7a98", s: 2, heart: state !== "play" });
+      if (o.bx || o.by) { o.bx *= .85; o.by *= .85; if (Math.abs(o.bx) + Math.abs(o.by) < 1) o.bx = o.by = 0; }
+      if (o.in && o.kind === "house" && o.on && frame % 45 === 0) sparks.push({ x: o.x + 8, y: o.y - 39, vx: .08, vy: -.22, g: 0, life: 90, col: light < .5 ? "#dfe8fb" : "#ff7a98", s: 2, heart: light >= .5 });
     }
     // ลูกแก้ว
     if (autoShake > 0) {
@@ -649,7 +862,7 @@ function startGame() {
       if (santa.x > W + 90) santa = null;
     }
     // ตอนจบ
-    const on = state !== "play";
+    const on = state === "settle" || state === "end";
     light = clamp(light + (on ? (stateT > 40 ? .007 : 0) : -.03), 0, 1);
     cam = clamp(cam + (state === "end" ? (calm ? 1 : .02) : -.04), 0, 1);
     if (state === "settle") {
@@ -659,7 +872,7 @@ function startGame() {
     }
     if (state === "end") {
       if (stateT === (calm ? 2 : 48)) { $("ending").hidden = false; $("ending").scrollTop = 0; }
-      if (frame % (calm ? 60 : 12) === 0) air.push({ x: rand(0, W), y: -2, vx: rand(-.15, .15), vy: rand(.4, .8), life: 900, col: "#fff", s: Math.random() < .3 ? 2 : 1 });
+      if (frame % (calm ? 60 : 12) === 0) air.push({ x: rand(0, W), y: -2, vx: rand(-.15, .15), vy: rand(.4, .8), life: 900, col: T.flake, s: Math.random() < .3 ? 2 : 1 });
       if (frame % 90 === 0) sparks.push({ x: rand(-40, 36), y: 20, vx: 0, vy: -.35, g: 0, life: 150, col: pick(["#ff7a98", "#ffb3c4"]), s: 1, heart: true });
     }
   }
@@ -674,29 +887,38 @@ function startGame() {
     const hit = (o, ox, oy, pad) => { const k = KINDS[o.kind]; return Math.abs(x - ox) <= Math.max(k.w, 14) / 2 + pad && y <= oy + pad && y >= oy - k.h - pad; };
     const inGlobe = placed().sort((p, q) => q.y - p.y).find(o => hit(o, a + o.x, b + o.y - o.z, 1));
     if (inGlobe) return inGlobe;
-    return cam === 0 && items.find(o => !o.in && hit(o, o.hx, o.hy, 3));
+    return cam === 0 && [...items].sort((p, q) => q.hy - p.hy).find(o => !o.in && hit(o, o.hx, o.hy, 3));
   }
   canvas.addEventListener("pointerdown", e => {
     if (drag || autoShake || e.button) return;
     wake();
-    const [x, y] = at(e), o = itemAt(x, y), [a, b] = centre();
+    const [x, y] = at(e), o = state !== "box" && itemAt(x, y), [a, b] = centre();
     const base = { id: e.pointerId, x, y, sx: x, sy: y, moved: false };
     if (o) drag = { ...base, item: o, dx: (o.in ? a + o.x : o.hx) - x, dy: (o.in ? b + o.y : o.hy) - y };
+    else if (state === "box") {
+      if (boxT < 0 && Math.abs(x - GX) < 60 && y > GY + BASE_BOTTOM - 122 && y < GY + BASE_BOTTOM + 6) drag = { ...base, bow: true };
+      else if (Math.hypot(x - MX, y - MY) < 16) tapMoon();
+    }
     else if (overGlobe(x, y) || (Math.abs(x - a) < 54 && y > b && y < b + BASE_BOTTOM + 4)) drag = { ...base, globe: true, ox: globe.x, oy: globe.y };
     else if (Math.hypot(x - MX, y - MY) < 16) tapMoon();
     if (drag) { try { canvas.setPointerCapture(e.pointerId); } catch {} globe.tx = globe.x; globe.ty = globe.y; canvas.style.cursor = "grabbing"; }
   });
   canvas.addEventListener("pointermove", e => {
     const [x, y] = at(e);
-    if (!drag) { canvas.style.cursor = itemAt(x, y) || overGlobe(x, y) ? "grab" : Math.hypot(x - MX, y - MY) < 16 ? "pointer" : "default"; return; }
+    if (!drag) { canvas.style.cursor = (state !== "box" && itemAt(x, y)) || overGlobe(x, y) ? "grab" : Math.hypot(x - MX, y - MY) < 16 ? "pointer" : "default"; return; }
     if (e.pointerId !== drag.id) return;
     drag.x = x; drag.y = y;
     if (Math.hypot(x - drag.sx, y - drag.sy) > 3) drag.moved = true;
+    if (drag.bow && boxT < 0) {
+      pull = [clamp(x - drag.sx, -40, 40), clamp(y - drag.sy, -40, 30)];
+      if (Math.hypot(...pull) > 24) openBox();
+    }
     if (drag.globe) { globe.tx = clamp(drag.ox + x - drag.sx, -26, 26); globe.ty = clamp(drag.oy + y - drag.sy, -18, 8); }
   });
   function drop(e) {
     if (!drag || e.pointerId !== drag.id) return;
     const d = drag; drag = null; canvas.style.cursor = "default";
+    if (d.bow) { if (!d.moved) { pull = [0, -9]; beep([[392, 0, .06]]); hint("จับโบว์แล้วดึงขึ้น"); } return; }
     if (d.globe) return released();
     const o = d.item, cancelled = e.type === "pointercancel";
     if (!d.moved) {
@@ -715,12 +937,40 @@ function startGame() {
   canvas.addEventListener("keydown", e => {
     if ((e.key !== " " && e.key !== "Enter") || e.repeat) return;
     e.preventDefault(); wake();
+    if (state === "box") { openBox(); return; }
     if (drag || autoShake || state === "settle") return;
     const o = state === "play" && items.find(o => !o.in);
     if (o) { settle(o, ...KINDS[o.kind].spot); poke(o); hint(); } else autoShake = 80;
   });
   $("again").onclick = backToPlay;
   $("make").onclick = () => { location.hash = "make"; };
+
+  // --- ส่งฉากกลับหาคนส่ง ---
+  const canShare = matchMedia("(pointer: coarse)").matches && !!navigator.share;
+  $("reply").textContent = from ? "ส่งฉากกลับ" : "ส่งฉากนี้ต่อ";
+  $("replyTitle").textContent = from ? "ส่งฉากนี้กลับหา " + from : "ส่งฉากนี้ให้ใครสักคน";
+  $("rMsg").placeholder = DEFAULT_REPLY;
+  function buildReply() {
+    const q = new URLSearchParams();
+    if (from) q.set("to", from);
+    q.set("msg", $("rMsg").value.trim() || DEFAULT_REPLY);
+    if (to) q.set("from", to);
+    if (themeName !== "night") q.set("th", themeName);
+    q.set("s", packScene());
+    $("rLink").value = location.href.split("#")[0] + "#" + q;
+    $("rSend").textContent = canShare ? "ส่งลิงก์" : "คัดลอกลิงก์";
+  }
+  $("rMsg").addEventListener("input", buildReply);
+  $("reply").onclick = () => { buildReply(); $("replyBox").hidden = false; $("rMsg").focus(); };
+  $("rSend").onclick = async () => {
+    if (canShare) {
+      try { await navigator.share({ url: $("rLink").value }); return; }
+      catch (err) { if (err.name === "AbortError") return; }
+    }
+    copyFrom($("rLink"), $("rSend"));
+  };
+  const closeReply = () => { $("replyBox").hidden = true; $("reply").focus(); };
+  $("rClose").onclick = closeReply;
 
   // --- บันทึกเป็นรูป (1080x1920 ขนาดสตอรี่) ---
   function wrap(c, text, max) {
@@ -748,7 +998,7 @@ function startGame() {
     layout(180, 320, 10);
     GY = GY_END = R + 28; paintSky(); paintLand();
     const rnd = seeded(5);
-    air = Array.from({ length: 50 }, () => ({ x: rnd() * 180, y: rnd() * 320, col: "#fff", s: rnd() < .3 ? 2 : 1 }));
+    air = Array.from({ length: 50 }, () => ({ x: rnd() * 180, y: rnd() * 320, col: T.flake, s: rnd() < .3 ? 2 : 1 }));
     santa = null; cam = 1; globe.x = globe.y = 0;
     draw(a);
     air = keepAir; santa = keepSanta; cam = keepCam; Object.assign(globe, keepGlobe);
@@ -794,15 +1044,18 @@ function startGame() {
   };
   const closePhoto = () => { $("photo").hidden = true; $("save").focus(); };
   $("closePhoto").onclick = closePhoto;
-  addEventListener("keydown", e => { if (e.key === "Escape" && !$("photo").hidden) closePhoto(); });
+  addEventListener("keydown", e => { if (e.key !== "Escape") return; if (!$("photo").hidden) closePhoto(); if (!$("replyBox").hidden) closeReply(); });
 
   addEventListener("resize", resize);
+  fromFriend = loadScene(read("s", 60));
+  for (const o of items) o.hide = true;
   resize(); hint();
   let last = performance.now(), acc = 0;
   requestAnimationFrame(function loop(now) {
     acc = Math.min(acc + now - last, 200); last = now;
     while (acc >= 1000 / 60) { update(); acc -= 1000 / 60; }
     draw(ctx);
+    if (fade > 0) { ctx.globalAlpha = fade; ctx.drawImage(old, 0, 0); ctx.globalAlpha = 1; }
     requestAnimationFrame(loop);
   });
 }
