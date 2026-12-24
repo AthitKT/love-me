@@ -64,6 +64,8 @@
   #themes [aria-pressed="true"] i { box-shadow: 0 0 0 3px var(--gold); }
   #ending .row { display: grid; grid-template-columns: 1fr 1fr; }
   #ending .row button { padding: 6px 8px; }
+  #ending #redo { grid-column: 1 / -1; }
+  #ending #endInvite { margin: 12px 0 10px; padding-top: 10px; border-top: 2px solid #8a4052; color: #f3dfe3; text-wrap: balance; }
   button.line { background: transparent; color: #fff; box-shadow: inset 0 0 0 2px var(--gold); }
   button.line:hover { background: #7c2d3e; }
 </style>
@@ -89,7 +91,9 @@
     <p id="endTo"></p>
     <p id="endMsg"></p>
     <p id="endFrom"></p>
+    <p id="endInvite" hidden></p>
     <div class="row">
+      <button id="redo" type="button" hidden>จัดฉากใหม่</button>
       <button id="reply" type="button">ส่งฉากกลับ</button>
       <button id="save" class="line" type="button">บันทึกเป็นรูป</button>
       <button id="again" class="quiet" type="button">จัดฉากต่อ</button>
@@ -447,7 +451,7 @@ function startGame() {
   for (const s of flakes) { s.floor = rand(FLOOR_MIN - 2, 49); s.x = rand(-1, 1) * Math.sqrt((R - 4) ** 2 - s.floor ** 2); s.y = s.floor; }
   const globe = { x: 0, y: 0, vx: 0, vy: 0, tx: 0, ty: 0 };
   let sparks = [], air = [];         // ละอองในลูกแก้ว / นอกลูกแก้ว
-  let state = "box", boxT = -1, pull = [0, 0], fromFriend = false, stateT = 0, light = 0, cam = 0, energy = 0, frame = 0, tapped = false;
+  let state = "box", boxT = -1, pull = [0, 0], fromFriend = false, redoing = false, stateT = 0, light = 0, cam = 0, energy = 0, frame = 0, tapped = false;
   let drag = null, autoShake = 0, moonTaps = 0, moonPulse = 0, santa = null;
 
   // --- จัดวางบนจอ ---
@@ -743,18 +747,27 @@ function startGame() {
     o.z = Math.max(0, o.y - y); o.vz = 0;
     burst(o.x, o.y, 6, ["#fff", "#c3d4f2"]);
     beep([[440, 0, .05], [587, .05, .08]]);
-    hint();
+    hint(); endButtons();
   }
   const themeButtons = document.querySelectorAll("[data-theme]");
   const [old, octx] = layer();   // ภาพก่อนเปลี่ยน ใช้ค่อยๆ จางเข้าบรรยากาศใหม่
   let fade = 0;
+  // คนรับที่ยังไม่ได้แตะฉาก: ชวนจัดใหม่ก่อน แล้วค่อยให้ส่งกลับ
+  const layoutNow = () => themeName + placed().map(o => o.kind + Math.round(o.x) + "," + Math.round(o.y)).join();
+  let received = "";
+  function endButtons() {
+    const invite = !!received && !redoing && layoutNow() === received;
+    $("endInvite").textContent = from ? "ลองจัดฉากในแบบของคุณ แล้วส่งกลับให้ " + from + " ดูนะ" : "ลองจัดฉากในแบบของคุณดูสิ";
+    $("endInvite").hidden = $("redo").hidden = !invite;
+    $("reply").hidden = $("again").hidden = invite;
+  }
   const showTheme = () => { for (const b of themeButtons) b.setAttribute("aria-pressed", String(b.dataset.theme === themeName)); };
   showTheme();
   for (const b of themeButtons) b.onclick = () => {
     if (b.dataset.theme === themeName) return;
     old.width = W; old.height = H; octx.drawImage(canvas, 0, 0); fade = calm ? 0 : 1;
     themeName = b.dataset.theme; T = THEMES[themeName];
-    inner = paintInner(); veilAt = -99; paintSky(); paintLand(); showTheme();
+    inner = paintInner(); veilAt = -99; paintSky(); paintLand(); showTheme(); endButtons();
     wake(); beep([[587, 0, .1], [784, .08, .1], [988, .16, .18]], "triangle", .1);
   };
   function hint(extra) {
@@ -765,6 +778,7 @@ function startGame() {
        n === 0 ? "ลากของเข้าไปจัดในลูกแก้ว" :
        !tapped ? "ลองแตะของในลูกแก้วดูสิ" :
        n < NEED_ITEMS ? "ใส่ของเพิ่มอีกหน่อย" :
+       redoing ? "ย้ายหรือเพิ่มของได้เลย\nเสร็จแล้วเขย่าเพื่อส่ง" + (from ? "กลับ" : "ต่อ") :
        making ? "จัดเสร็จแล้ว\nเขย่าลูกแก้วแล้วส่งได้เลย" : "จัดเสร็จแล้ว\nลากลูกแก้วเขย่าเลย")).replace("ลูกแก้ว", "ลูก\u2060แก้ว");   // \u2060 = ห้ามตัดบรรทัดกลางคำ
   }
   function released() {   // ปล่อยมือหลังเขย่า
@@ -867,7 +881,7 @@ function startGame() {
     if (state === "settle") {
       const list = placed(), n = (stateT - 50) / 18;
       if (Number.isInteger(n) && list[n]) { const o = list[n]; o.t = 0; if (o.kind !== "snowman") o.on = true; o.vz = 1.2; burst(o.x, o.y - 14, 5, ["#ffe680", "#fff"]); }
-      if (stateT === 210) { state = "end"; stateT = 0; if (making) history.replaceState(null, "", "#new=1&" + sceneParams()); }   // รีเฟรชแล้วฉากไม่หาย
+      if (stateT === 210) { state = "end"; stateT = 0; endButtons(); if (making) history.replaceState(null, "", "#new=1&" + sceneParams()); }   // รีเฟรชแล้วฉากไม่หาย
     }
     if (state === "end") {
       if (stateT === (calm ? 2 : 48)) { $("ending").hidden = false; $("ending").scrollTop = 0; }
@@ -942,6 +956,7 @@ function startGame() {
     if (o) { settle(o, ...KINDS[o.kind].spot); poke(o); hint(); } else autoShake = 80;
   });
   $("again").onclick = backToPlay;
+  $("redo").onclick = () => { redoing = tapped = true; backToPlay(); };
   $("make").textContent = making ? "แก้ข้อความ" : "ทำส่งให้คนอื่น";
   $("make").onclick = () => { location.hash = making ? "make=1&" + sceneParams() : "make"; };
 
@@ -1059,6 +1074,7 @@ function startGame() {
 
   addEventListener("resize", resize);
   fromFriend = loadScene(read("s", 60)) && !making;
+  if (fromFriend) received = layoutNow();
   if (making) {
     state = "play"; $("themes").hidden = false;
     if (placed().length >= NEED_ITEMS) { state = "end"; cam = light = 1; tapped = true; $("intro").hidden = true; }   // แก้ข้อความเสร็จ กลับมาหน้าส่งเลย
