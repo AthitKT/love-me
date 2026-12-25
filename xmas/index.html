@@ -157,7 +157,52 @@ const NEED_SHAKE = 170;   // ต้องเขย่ามากแค่ไห
 // ---------------------------------------
 
 const $ = id => document.getElementById(id);
-const params = new URLSearchParams(location.hash.slice(1));
+
+// ===== ลิงก์แบบสั้น: #<ชื่อกับข้อความ>.<ฉาก><บรรยากาศ> =====
+// ลิงก์ที่ส่งไปแล้วอ้างลำดับพวกนี้ ห้ามสลับลำดับ เพิ่มต่อท้ายได้อย่างเดียว (รวมถึงลำดับของใน KINDS)
+const LINK_THEMES = ["night", "aurora", "pink"];
+const B64 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
+function packText(text) {   // อังกฤษและไทยตัวละ 1 ไบต์ อย่างอื่น เช่น อีโมจิ 4 ไบต์
+  let out = "";
+  for (const ch of text) {
+    const c = ch.codePointAt(0);
+    out += c < 128 ? ch : c >= 0xe00 && c < 0xe7f ? String.fromCharCode(c - 0xe00 + 128)
+      : String.fromCharCode(255, c >> 16, c >> 8 & 255, c & 255);
+  }
+  return btoa(out).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+function unpackText(code) {
+  const raw = atob(code.replace(/-/g, "+").replace(/_/g, "/"));
+  let out = "";
+  for (let i = 0; i < raw.length; i++) {
+    const c = raw.charCodeAt(i);
+    if (c < 255) out += String.fromCharCode(c < 128 ? c : c - 128 + 0xe00);
+    else { out += String.fromCodePoint(raw.charCodeAt(i + 1) << 16 | raw.charCodeAt(i + 2) << 8 | raw.charCodeAt(i + 3)); i += 3; }
+  }
+  return out;
+}
+function shortHash(q) {
+  const text = ["to", "msg", "from"].map(k => q.get(k) || "").join("\0").replace(/\0+$/, "");
+  const scene = (q.get("s") || "").replace(/(.)(..)(..)(.)/g, (_, k, x, y, f) => {   // ชิ้นละ 6 ตัว เหลือ 3
+    const n = parseInt(k, 36) << 13 | parseInt(x, 36) << 6 | (parseInt(y, 36) - 32) << 2 | f;
+    return B64[n >> 12] + B64[n >> 6 & 63] + B64[n & 63];
+  });
+  return packText(text) + "." + scene + Math.max(0, LINK_THEMES.indexOf(q.get("th")));
+}
+function readHash(hash) {
+  const m = /^([\w-]*)\.((?:[\w-]{3})*)(\d)$/.exec(hash);
+  if (!m) return new URLSearchParams(hash);   // ลิงก์แบบยาวที่ส่งไปแล้วยังเปิดได้
+  const q = new URLSearchParams();
+  try { unpackText(m[1]).split("\0").forEach((v, i) => { if (v) q.set(["to", "msg", "from"][i], v); }); } catch {}
+  q.set("s", m[2].replace(/.../g, t => {
+    const n = B64.indexOf(t[0]) << 12 | B64.indexOf(t[1]) << 6 | B64.indexOf(t[2]);
+    const two = v => v.toString(36).padStart(2, "0");
+    return (n >> 13).toString(36) + two(n >> 6 & 127) + two((n >> 2 & 15) + 32) + (n & 3);
+  }));
+  if (LINK_THEMES[m[3]]) q.set("th", LINK_THEMES[m[3]]);
+  return q;
+}
+const params = readHash(location.hash.slice(1));
 const read = (key, max) => (params.get(key) || "").trim().slice(0, max);
 addEventListener("hashchange", () => location.reload());
 async function copyFrom(input, button) {
@@ -983,7 +1028,7 @@ function startGame() {
       from ? q.set("to", from) : q.delete("to");
       to ? q.set("from", to) : q.delete("from");
     }
-    $("rLink").value = location.href.split("#")[0] + "#" + q;
+    $("rLink").value = location.href.split(/[?#]/)[0] + "#" + shortHash(q);   // ตัด ?fbclid=... ที่แอปแชทเติมมาด้วย
     $("rSend").textContent = canShare ? "ส่งลิงก์" : "คัดลอกลิงก์";
   }
   $("rMsg").addEventListener("input", buildReply);
