@@ -46,6 +46,7 @@
   .sheet { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 16px; background: #100e2cf2; text-align: center; }
   .sheet img { min-height: 0; max-width: 100%; flex: 0 1 auto; max-height: calc(100% - 120px); border: 4px solid var(--gold); }
   .sheet p { margin: 0; color: var(--mist); text-wrap: pretty; }
+  .sheet #shotHelp.big { color: #fff; font-size: 1.15rem; font-weight: 700; }
   .sheet h2 { margin: 0; font-size: 1.4rem; color: var(--moon); }
   .sheet .form { width: min(400px, 100%); display: grid; gap: 12px; text-align: left; }
   .sheet label { font-weight: 700; }
@@ -102,7 +103,7 @@
   </section>
   <section id="photo" class="sheet" role="dialog" aria-label="รูปลูกแก้วหิมะ" hidden>
     <img id="shot" alt="ลูกแก้วหิมะที่จัดไว้พร้อมข้อความ">
-    <p>ถ้าปุ่มไม่ทำงาน ให้กดค้างที่รูปเพื่อบันทึก</p>
+    <p id="shotHelp">รูปจะอยู่ในโฟลเดอร์ดาวน์โหลดของเครื่อง<br>ถ้ากดแล้วไม่มีอะไรเกิดขึ้น ให้เปิดหน้านี้ใน Chrome</p>
     <div class="row">
       <button id="download" type="button">บันทึกรูป</button>
       <button id="closePhoto" class="quiet" type="button">ปิด</button>
@@ -497,7 +498,7 @@ function startGame() {
   const globe = { x: 0, y: 0, vx: 0, vy: 0, tx: 0, ty: 0 };
   let sparks = [], air = [];         // ละอองในลูกแก้ว / นอกลูกแก้ว
   let state = "box", boxT = -1, pull = [0, 0], fromFriend = false, redoing = false, stateT = 0, light = 0, cam = 0, energy = 0, frame = 0, tapped = false;
-  let drag = null, autoShake = 0, moonTaps = 0, moonPulse = 0, santa = null;
+  let drag = null, autoShake = 0, idle = 0, moonTaps = 0, moonPulse = 0, santa = null;
 
   // --- จัดวางบนจอ ---
   function layout(w, h, introH) {
@@ -622,6 +623,21 @@ function startGame() {
     c.drawImage(veil, 0, 0);
   }
 
+  // --- มือสาธิตวิธีเขย่า: ขึ้นเมื่อของครบแล้วและไม่ได้แตะจอสักพัก ---
+  const HAND = [
+    "....kk......", "...kwwk.....", "...kwwk.....", "...kwwkkk...", "...kwwkwwkk.", "...kwwkwwkwk", ".kkkwwwwwwwk",
+    "kwwkwwwwwwwk", "kwwwwwwwwwwk", ".kwwwwwwwwwk", "..kwwwwwwwk.", "...kwwwwwwk.", "...kkkkkkkk.",
+  ];
+  const ARROW = ["kk.......", "kykk.....", "kyyykk...", "kyyyyykk.", "kyyyyyyyk", "kyyyyykk.", "kyyykk...", "kykk.....", "kk......."];
+  const canShake = () => state === "play" && placed().length >= NEED_ITEMS;
+  const guiding = () => canShake() && idle > (fromFriend ? 30 : 90);
+  const guideSway = () => guiding() && !calm ? Math.round(Math.sin(idle * .2) * 7) : 0;
+  function drawGuide(c, gx, gy) {
+    const y = gy + BASE_TOP + 10, out = calm ? 0 : Math.round(Math.abs(Math.sin(idle * .1)) * 3);
+    for (const d of [-1, 1]) bitmap(c, ARROW, GX + d * (67 + out) - 4, y, { k: "#2c0f1c", y: "#f2c14e" }, d < 0);
+    bitmap(c, HAND, gx - 4, y + 5, { k: "#2c0f1c", w: "#ffffff" });
+  }
+
   // --- วาด ---
   function drawItem(c, o, x, y) { KINDS[o.kind].draw(c, Math.round(x), Math.round(y), o, frame); }
   function shadow(c, x, y, w, col) { px(c, x - w / 2, y - 1, col, Math.round(w), 2); px(c, x - w / 2 + 2, y + 1, col, Math.round(w) - 4, 1); }
@@ -658,7 +674,7 @@ function startGame() {
     }
     for (let n = 0; n < 11; n++) {
       const x = gx - 40 + n * 8, y = gy + BASE_TOP + 7 + (n % 2);
-      const on = light > n / 11 && (light < 1 || (Math.floor(frame / 22) + n) % 4);
+      const on = (state === "play" && energy / NEED_SHAKE > n / 11) || light > n / 11 && (light < 1 || (Math.floor(frame / 22) + n) % 4);
       px(c, x, y, on ? BULBS[n % 5] : "#4a2438", 2, 3);
       if (on) glow(c, x, y + 1, 5, [130, 110, 70], .7);
     }
@@ -735,7 +751,11 @@ function startGame() {
       if (!held) drawItem(c, o, o.hx + (o.bx || 0), o.hy + (o.by || 0) - shift);
     }
     if (state === "box") { if (boxT >= 0) drawPopping(c); drawBox(c); }
-    else drawGlobe(c, GX + Math.round(globe.x), GY - shift + Math.round(globe.y));
+    else {
+      const x = GX + Math.round(globe.x) + guideSway(), y = GY - shift + Math.round(globe.y);
+      drawGlobe(c, x, y);
+      if (guiding()) drawGuide(c, x, y);
+    }
     if (santa) {
       const y = santa.y + Math.sin(frame * .05) * 4, x = santa.x;
       c.fillStyle = "#a8741f"; c.fillRect(Math.round(x + 16), Math.round(y + 9), 52, 1);
@@ -797,11 +817,10 @@ function startGame() {
   const themeButtons = document.querySelectorAll("[data-theme]");
   const [old, octx] = layer();   // ภาพก่อนเปลี่ยน ใช้ค่อยๆ จางเข้าบรรยากาศใหม่
   let fade = 0;
-  // คนรับที่ยังไม่ได้แตะฉาก: ชวนจัดใหม่ก่อน แล้วค่อยให้ส่งกลับ
-  const layoutNow = () => themeName + placed().map(o => o.kind + Math.round(o.x) + "," + Math.round(o.y)).join();
-  let received = "";
+  // คนรับต้องกด "จัดฉากใหม่" ก่อนเสมอถึงจะส่งกลับได้ แม้เผลอขยับของไปแล้วก่อนเขย่า
+  let received = false;
   function endButtons() {
-    const invite = !!received && !redoing && layoutNow() === received;
+    const invite = received && !redoing;
     $("endInvite").textContent = from ? "ลองจัดฉากในแบบของคุณ แล้วส่งกลับให้ " + from + " ดูนะ" : "ลองจัดฉากในแบบของคุณดูสิ";
     $("endInvite").hidden = $("redo").hidden = !invite;
     $("reply").hidden = $("again").hidden = invite;
@@ -815,21 +834,22 @@ function startGame() {
     inner = paintInner(); veilAt = -99; paintSky(); paintLand(); showTheme(); endButtons();
     wake(); beep([[587, 0, .1], [784, .08, .1], [988, .16, .18]], "triangle", .1);
   };
+  const HOW = "จับฐาน ลากซ้ายขวาเร็วๆ";
   function hint(extra) {
     const n = placed().length;
     $("introHint").textContent = (extra ||
       (state === "box" ? (boxT < 0 ? "มีของขวัญมาให้\nดึงโบว์เลย" : "") :
-       fromFriend ? "ฉากนี้จัดมาให้คุณ\nลองเขย่าดูสิ" :
+       fromFriend ? "ฉากนี้จัดมาให้คุณ\n" + HOW :
        n === 0 ? "ลากของเข้าไปจัดในลูกแก้ว" :
-       !tapped ? "ลองแตะของในลูกแก้วดูสิ" :
+       !tapped && n < NEED_ITEMS ? "ลองแตะของในลูกแก้วดูสิ" :
        n < NEED_ITEMS ? "ใส่ของเพิ่มอีกหน่อย" :
-       redoing ? "ย้ายหรือเพิ่มของได้เลย\nเสร็จแล้วเขย่าเพื่อส่ง" + (from ? "กลับ" : "ต่อ") :
-       making ? "จัดเสร็จแล้ว\nเขย่าลูกแก้วแล้วส่งได้เลย" : "จัดเสร็จแล้ว\nลากลูกแก้วเขย่าเลย")).replace("ลูกแก้ว", "ลูก\u2060แก้ว");   // \u2060 = ห้ามตัดบรรทัดกลางคำ
+       redoing ? "ย้ายของได้เลย เสร็จแล้ว\n" + HOW :
+       "จัดเสร็จแล้ว\n" + HOW)).replace("ลูกแก้ว", "ลูก\u2060แก้ว");   // \u2060 = ห้ามตัดบรรทัดกลางคำ
   }
   function released() {   // ปล่อยมือหลังเขย่า
     if (state !== "play") { energy = 0; return; }
     if (placed().length < NEED_ITEMS) { if (energy > 40) hint("ใส่ของให้ครบ " + NEED_ITEMS + " ชิ้นก่อน\nแล้วเขย่าอีกที"); energy = 0; return; }
-    if (energy < NEED_SHAKE) { if (energy > 20) hint("เขย่าแรงกว่านี้อีก"); return; }
+    if (energy < NEED_SHAKE) { if (energy > 20) hint("ลากซ้ายขวาเร็วๆ อีกนิด\nหรือแตะที่ฐานก็ได้"); return; }
     state = "settle"; stateT = 0; energy = 0; fromFriend = false;
     $("intro").hidden = true;
     jingle();
@@ -851,6 +871,7 @@ function startGame() {
   // --- เวลาเดิน (60 ครั้งต่อวินาที) ---
   function update() {
     frame++; stateT++;
+    idle = state === "play" && !drag && !autoShake ? idle + 1 : 0;
     if (state === "box") {
       if (boxT < 0) { if (!(drag && drag.bow)) pull = pull.map(v => Math.abs(v) < .5 ? 0 : v * .7); }
       else {
@@ -885,6 +906,7 @@ function startGame() {
     }
     const speed = Math.hypot(globe.vx, globe.vy), ax = globe.vx - ov, ay = globe.vy - ow;
     if (held) energy += speed;
+    if (drag && drag.globe && !drag.told && energy >= NEED_SHAKE && canShake()) { drag.told = true; hint("พอแล้ว\nปล่อยมือได้เลย"); }
     if (held && speed > 2.5) {
       if (frame % 6 === 0) beep([[rand(1800, 2600), 0, .03]], "square", .012);
       for (const o of placed()) if (!o.z && Math.random() < .15) o.vz = rand(.5, 1.3);
@@ -977,7 +999,10 @@ function startGame() {
     if (!drag || e.pointerId !== drag.id) return;
     const d = drag; drag = null; canvas.style.cursor = "default";
     if (d.bow) { if (!d.moved) { pull = [0, -9]; beep([[392, 0, .06]]); hint("จับโบว์แล้วดึงขึ้น"); } return; }
-    if (d.globe) return released();
+    if (d.globe) {
+      if (!d.moved && e.type === "pointerup" && canShake() && d.sy > centre()[1] + BASE_TOP) { autoShake = 80; return; }   // แตะที่ฐาน = เขย่าให้
+      return released();
+    }
     const o = d.item, cancelled = e.type === "pointercancel";
     if (!d.moved) {
       if (cancelled) return;
@@ -1096,22 +1121,24 @@ function startGame() {
     lines.forEach(([t, font, col], n) => { b.font = font; b.fillStyle = col; b.fillText(t, 540, panelTop + 40 + (n + .5) * size * 1.55); });
     return big;
   }
-  let shotFile = null, shotUrl = "";
+  // iPhone/iPad: เว็บสั่งบันทึกลงแอปรูปภาพเองไม่ได้ ต้องกดค้างที่รูป เลยบอกวิธีแทนปุ่ม
+  const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+  if (isIOS) {
+    $("download").hidden = true;
+    $("shotHelp").className = "big";
+    $("shotHelp").textContent = "กดค้างที่รูป แล้วเลือก “บันทึกไปยังรูปภาพ”";
+  }
+  let shotUrl = "";
   $("save").onclick = () => snapshot().toBlob(blob => {
     if (!blob) return;
     if (shotUrl) URL.revokeObjectURL(shotUrl);
     shotUrl = URL.createObjectURL(blob);
-    shotFile = new File([blob], "snow-globe.png", { type: "image/png" });
     $("shot").src = shotUrl;
-    $("photo").hidden = false; $("download").focus();
+    $("photo").hidden = false; $(isIOS ? "closePhoto" : "download").focus();
   }, "image/png");
-  $("download").onclick = async () => {
-    if (matchMedia("(pointer: coarse)").matches && navigator.canShare && navigator.canShare({ files: [shotFile] })) {
-      try { await navigator.share({ files: [shotFile] }); return; }
-      catch (err) { if (err.name === "AbortError") return; }
-    }
+  $("download").onclick = () => {   // บันทึกลงเครื่องตรงๆ ไม่เปิดหน้าแชร์
     const a = document.createElement("a");
-    a.href = shotUrl; a.download = shotFile.name; a.click();
+    a.href = shotUrl; a.download = "snow-globe.png"; a.click();
   };
   const closePhoto = () => { $("photo").hidden = true; $("save").focus(); };
   $("closePhoto").onclick = closePhoto;
@@ -1119,7 +1146,7 @@ function startGame() {
 
   addEventListener("resize", resize);
   fromFriend = loadScene(read("s", 60)) && !making;
-  if (fromFriend) received = layoutNow();
+  received = fromFriend;
   if (making) {
     state = "play"; $("themes").hidden = false;
     if (placed().length >= NEED_ITEMS) { state = "end"; cam = light = 1; tapped = true; $("intro").hidden = true; }   // แก้ข้อความเสร็จ กลับมาหน้าส่งเลย
